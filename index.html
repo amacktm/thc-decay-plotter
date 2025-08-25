@@ -1,0 +1,3660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 THC Decay Plotter</title>
+    <style>
+        /* Basic styling for the application */
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        /* Form styling */
+        .input-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input:focus, select:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+
+        select {
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .add-button {
+            grid-column: span 2;
+            padding: 15px 30px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .add-button:hover {
+            background-color: #45a049;
+        }
+
+        .clear-button {
+            grid-column: span 2;
+            padding: 15px 30px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .clear-button:hover {
+            background-color: #da190b;
+        }
+
+        /* Chart container styling */
+        .chart-container {
+            margin-top: 30px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 400px !important;
+        }
+
+        /* Milestone display */
+        .milestones {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e8;
+            border-radius: 5px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .milestone-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .milestone-item {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        /* Dashboard tiles styling */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-tile {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .dashboard-tile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        
+        .dashboard-tile.current {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+        
+        .dashboard-tile.decay {
+            background: linear-gradient(135deg, #FF6B6B 0%, #ee5a52 100%);
+        }
+        
+        .dashboard-tile.daily {
+            background: linear-gradient(135deg, #4ECDC4 0%, #44a08d 100%);
+        }
+        
+        .dashboard-tile.peak {
+            background: linear-gradient(135deg, #45B7D1 0%, #3498db 100%);
+        }
+        
+        .tile-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .tile-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .tile-sublabel {
+            font-size: 0.75em;
+            opacity: 0.8;
+            margin-top: 3px;
+        }
+
+        /* Timeline navigation styling */
+        .timeline-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .nav-button {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .nav-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .nav-button.active {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        }
+        
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.7);
+            padding: 5px;
+            border-radius: 6px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .zoom-button {
+            background: #6c757d;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+        
+        .zoom-button:hover {
+            background: #495057;
+        }
+        
+        .zoom-level {
+            font-size: 12px;
+            color: #6c757d;
+            font-weight: 500;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Substances list styling */
+        .substances-list {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .substances-list h3 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .substance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 10px 0;
+            background-color: white;
+            border-radius: 5px;
+            border-left: 4px solid #000;
+        }
+
+        .substance-info {
+            flex-grow: 1;
+        }
+
+        .substance-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .substance-details {
+            font-size: 14px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .remove-btn {
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .remove-btn:hover {
+            background-color: #cc0000;
+        }
+
+        .edit-btn:hover {
+            background-color: #1976D2;
+        }
+
+        /* Notion integration specific styling */
+        .notion-embed {
+            width: 100%;
+            height: 600px;
+            border: none;
+            border-radius: 8px;
+        }
+
+        /* Responsive adjustments for embedded view */
+        @media (max-width: 1200px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Profile section styling */
+        .profile-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #e8f4f8;
+            border-radius: 8px;
+            border: 1px solid #b3d9e6;
+        }
+
+        .profile-section h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #2c5f7a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #2c5f7a;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-content {
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .profile-content.collapsed {
+            max-height: 0;
+        }
+
+        .profile-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .profile-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-group label {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #2c5f7a;
+        }
+
+        .profile-group input,
+        .profile-group select {
+            padding: 8px;
+            border: 1px solid #b3d9e6;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .profile-note {
+            font-size: 13px;
+            color: #5a6c75;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 3px solid #2c5f7a;
+        }
+
+        @media (max-width: 768px) {
+            .input-form {
+                grid-template-columns: 1fr;
+            }
+            .add-button, .clear-button {
+                grid-column: span 1;
+            }
+            .profile-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 THC Decay Plotter</h1>
+        
+        <!-- Notion Integration Notice -->
+        <div id="notion-notice" style="background: #f0f8ff; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #2196F3; display: none;">
+            <strong>📋 Notion Integration Available!</strong> 
+            Click "📋 Notion Setup" below to learn how to embed this tool in your Notion workspace or sync with your Notion database.
+        </div>
+        
+        <!-- Notion API Configuration Section -->
+        <div class="profile-section" id="notion-config-section">
+            <h3>📋 Notion Database Connection <span class="toggle-btn" onclick="toggleNotionConfig()" id="notion-toggle-btn">▶</span></h3>
+            <div class="profile-content" id="notion-config-content" style="display: none;">
+                <div class="profile-form">
+                    <div class="profile-group">
+                        <label for="notion-token">Integration Token:</label>
+                        <input type="password" id="notion-token" placeholder="secret_..." style="font-family: monospace;">
+                    </div>
+                    <div class="profile-group">
+                        <label for="notion-database-id">Database ID:</label>
+                        <input type="text" id="notion-database-id" placeholder="123abc45-6def-7890-abcd-ef1234567890" style="font-family: monospace;">
+                    </div>
+                    <div class="profile-group">
+                        <label for="auto-sync">Auto-sync:</label>
+                        <select id="auto-sync">
+                            <option value="off">Off</option>
+                            <option value="on-load">On page load</option>
+                            <option value="every-5min">Every 5 minutes</option>
+                            <option value="every-15min" selected>Every 15 minutes</option>
+                        </select>
+                    </div>
+                    <div class="profile-group">
+                        <label for="sync-days">Sync last X days:</label>
+                        <input type="number" id="sync-days" value="7" min="1" max="30">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin: 15px 0;">
+                    <button onclick="testNotionConnection()" style="background: #2196F3; color: white; border: none; border-radius: 4px; padding: 10px 15px; cursor: pointer;">🔗 Test Connection</button>
+                    <button onclick="syncFromNotion()" style="background: #4CAF50; color: white; border: none; border-radius: 4px; padding: 10px 15px; cursor: pointer;">📥 Sync from Notion</button>
+                    <button onclick="clearNotionData()" style="background: #ff4444; color: white; border: none; border-radius: 4px; padding: 10px 15px; cursor: pointer;">🗑️ Clear</button>
+                </div>
+                <div class="profile-note">
+                    <strong>Setup Required:</strong> Create a Notion integration and database. <a href="#" onclick="showNotionSetupGuide()" style="color: #2196F3;">Click here for detailed setup instructions</a>.
+                </div>
+                <div id="notion-status" style="margin-top: 10px; padding: 10px; border-radius: 4px; display: none;"></div>
+            </div>
+        </div>
+        
+        <!-- Personal Profile Section -->
+        <div class="profile-section" id="profile-section">
+            <h3>⚙️ Personal Profile <span class="toggle-btn" onclick="toggleProfile()" id="toggle-btn">▼</span></h3>
+            <div class="profile-content" id="profile-content">
+                <div class="profile-form">
+                    <div class="profile-group">
+                        <label for="age">Age:</label>
+                        <input type="number" id="age" value="31" min="18" max="100">
+                    </div>
+                    <div class="profile-group">
+                        <label for="weight">Weight (lbs):</label>
+                        <input type="number" id="weight" value="155" min="50" max="500">
+                    </div>
+                    <div class="profile-group">
+                        <label for="sex">Biological Sex:</label>
+                        <select id="sex">
+                            <option value="male" selected>Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div class="profile-group">
+                        <label for="exercise">Exercise Level:</label>
+                        <select id="exercise">
+                            <option value="sedentary">Sedentary</option>
+                            <option value="light">Light (1-2x/week)</option>
+                            <option value="moderate" selected>Moderate (3-5x/week)</option>
+                            <option value="high">High (daily)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="profile-note">
+                    <strong>Note:</strong> Adjustments based on THC pharmacokinetics research. Individual responses may vary significantly. This affects half-life calculations for more personalized THC elimination predictions.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Input form for THC dose parameters -->
+        <form class="input-form" id="decay-form">
+            <div class="input-group">
+                <label for="route-select">Route:</label>
+                <select id="route-select">
+                    <option value="">Select route...</option>
+                    <option value="flower">Flower (smoked)</option>
+                    <option value="edible">Edible</option>
+                    <option value="vape">Vape</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="dose-time">Time of Dose:</label>
+                <input type="time" id="dose-time" value="">
+            </div>
+            
+            <div class="input-group">
+                <label for="initial-dose" id="dose-label">Amount:</label>
+                <input type="number" id="initial-dose" step="any" placeholder="Select route first" value="" disabled>
+            </div>
+            
+            <div class="input-group">
+                <label style="color: #999;">Half-life (auto-calculated):</label>
+                <input type="text" id="calculated-halflife" placeholder="Auto" disabled style="background-color: #f5f5f5; color: #999;">
+            </div>
+            
+            <button type="button" id="add-substance-btn" class="add-button">➕ Add THC Dose</button>
+            <button type="button" id="clear-all-btn" class="clear-button">🗑️ Clear All</button>
+            <button type="button" id="save-day-btn" class="add-button">💾 Save Day</button>
+            <button type="button" id="view-trends-btn" class="clear-button" style="background-color: #2196F3;">📊 View Trends</button>
+            <button type="button" id="import-csv-btn" class="add-button" style="background-color: #FF9800;">📥 Import CSV</button>
+            <button type="button" id="export-csv-btn" class="clear-button" style="background-color: #4CAF50;">📤 Export CSV</button>
+            <button type="button" id="notion-guide-btn" class="add-button" style="background-color: #000000;">📋 Notion Setup</button>
+            <button type="button" id="methodology-btn" class="clear-button" style="background-color: #9C27B0;">🔬 How It Works</button>
+            
+            <!-- Hidden file input for CSV import -->
+            <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+        </form>
+
+        <!-- Dashboard Tiles -->
+        <div class="dashboard" id="dashboard" style="display: none;">
+            <div class="dashboard-tile current">
+                <div class="tile-value" id="current-level">0</div>
+                <div class="tile-label">Current Level</div>
+                <div class="tile-sublabel" id="current-sublabel">mg in system</div>
+            </div>
+            <div class="dashboard-tile daily">
+                <div class="tile-value" id="daily-total">0</div>
+                <div class="tile-label">Total Today</div>
+                <div class="tile-sublabel" id="daily-sublabel">mg consumed</div>
+            </div>
+            <div class="dashboard-tile decay">
+                <div class="tile-value" id="time-to-90">--</div>
+                <div class="tile-label">90% Decay</div>
+                <div class="tile-sublabel" id="decay-sublabel">hours remaining</div>
+            </div>
+            <div class="dashboard-tile peak">
+                <div class="tile-value" id="peak-level">0</div>
+                <div class="tile-label">Peak Level</div>
+                <div class="tile-sublabel" id="peak-sublabel">mg (today)</div>
+            </div>
+        </div>
+
+        <!-- Added substances list -->
+        <div class="substances-list" id="substances-list" style="display: none;">
+            <h3>📋 Added Substances</h3>
+            <div id="substances-content"></div>
+        </div>
+
+        <!-- Timeline Navigation -->
+        <div class="timeline-nav" id="timeline-nav" style="display: none;">
+            <button class="nav-button" onclick="navigateTimeline('past24h')">⬅️ Last 24h</button>
+            <button class="nav-button" onclick="navigateTimeline('past12h')">⬅️ Last 12h</button>
+            <button class="nav-button active" onclick="navigateTimeline('now')">🎯 Now</button>
+            <button class="nav-button" onclick="navigateTimeline('next12h')">Next 12h ➡️</button>
+            <button class="nav-button" onclick="navigateTimeline('next24h')">Next 24h ➡️</button>
+            
+            <div class="zoom-controls">
+                <button class="zoom-button" onclick="zoomTimeline('out')">-</button>
+                <span class="zoom-level" id="zoom-level">Normal</span>
+                <button class="zoom-button" onclick="zoomTimeline('in')">+</button>
+            </div>
+        </div>
+
+        <!-- Chart container -->
+        <div class="chart-container">
+            <canvas id="decay-chart"></canvas>
+        </div>
+
+        <!-- Milestones display -->
+        <div class="milestones" id="milestones" style="display: none;">
+            <div class="milestone-title">Key Milestones:</div>
+            <div id="milestone-content"></div>
+        </div>
+        
+        <!-- Trends display -->
+        <div class="trends-section" id="trends-section" style="display: none;">
+            <div class="trends-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0; color: #333;">📊 Substance Use Trends</h3>
+                <button onclick="hideTrends()" style="background: #ff4444; color: white; border: none; border-radius: 4px; padding: 8px 12px; cursor: pointer;">Close</button>
+            </div>
+            <div id="trends-content"></div>
+        </div>
+        
+        <!-- Methodology display -->
+        <div class="methodology-section" id="methodology-section" style="display: none;">
+            <div class="methodology-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0; color: #333;">🔬 How It Works - Calculation Methodology</h3>
+                <button onclick="hideMethodology()" style="background: #ff4444; color: white; border: none; border-radius: 4px; padding: 8px 12px; cursor: pointer;">Close</button>
+            </div>
+            <div id="methodology-content"></div>
+        </div>
+        
+        <!-- Notion Integration Guide -->
+        <div class="notion-guide-section" id="notion-guide-section" style="display: none;">
+            <div class="notion-guide-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0; color: #333;">📋 Notion Integration Guide</h3>
+                <button onclick="hideNotionGuide()" style="background: #ff4444; color: white; border: none; border-radius: 4px; padding: 8px 12px; cursor: pointer;">Close</button>
+            </div>
+            <div id="notion-guide-content"></div>
+        </div>
+    </div>
+
+    <!-- Chart.js library from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Global variables
+        let decayChart = null;
+        let substances = [];
+        let substanceColors = [
+            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+            '#FF9F40', '#FF6384', '#C9CBCF', '#4BC0C0', '#FF6384'
+        ];
+        let currentColorIndex = 0;
+        let timelineZoom = 1.0; // 1.0 = normal, 0.5 = zoomed out, 2.0 = zoomed in
+        let timelineCenter = 'now'; // 'now', 'past24h', 'next24h', etc.
+        let notionSyncInterval = null; // Auto-sync timer
+        let lastNotionSync = null; // Last sync timestamp
+
+        /**
+         * Convert time string (HH:MM) to Date object for today
+         */
+        function timeToDate(timeString) {
+            const now = new Date();
+            const [hours, minutes] = timeString.split(':').map(Number);
+            const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes);
+            return date;
+        }
+
+        /**
+         * Format time as 12-hour format
+         */
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit', 
+                hour12: true 
+            });
+        }
+
+        /**
+         * Get onset delay in hours for different routes
+         */
+        function getOnsetDelay(route) {
+            const onsetDelays = {
+                'flower': 0.05,    // Smoking: ~3 minutes to peak
+                'vape': 0.08,      // Vaping: ~5 minutes to peak
+                'vape_pen': 0.08,  // Vape pen: ~5 minutes to peak
+                'edible': 1.5,     // Edibles: 1-2 hours to peak, using 1.5h average
+                'direct_mg': 0.05  // Assume fast onset for direct measurements
+            };
+            
+            return onsetDelays[route] || 0.05;
+        }
+        
+        /**
+         * Calculate absorption curve with onset delay
+         */
+        function calculateAbsorptionFactor(hoursFromDose, route) {
+            const onsetDelay = getOnsetDelay(route);
+            
+            if (hoursFromDose < 0) {
+                return 0; // No absorption before dose
+            }
+            
+            if (route === 'edible') {
+                // Edibles: gradual absorption over ~2 hours, peak at 1.5h
+                if (hoursFromDose <= onsetDelay) {
+                    // Rising phase: sigmoid curve from 0 to 1 over onset period
+                    const progress = hoursFromDose / onsetDelay;
+                    // Using sigmoid-like curve: more realistic than linear
+                    return Math.pow(progress, 0.7) * (2 - Math.pow(progress, 0.7));
+                } else {
+                    return 1.0; // Full absorption after onset period
+                }
+            } else {
+                // Smoking/vaping: very fast absorption
+                if (hoursFromDose <= onsetDelay) {
+                    // Quick rise to full absorption
+                    return Math.min(1.0, hoursFromDose / onsetDelay);
+                } else {
+                    return 1.0; // Full absorption
+                }
+            }
+        }
+        
+        /**
+         * Calculate decay data for timeline (past 12 hours + future predictions)
+         */
+        function calculateDecayDataWithTime(substance) {
+            const data = [];
+            const doseTime = timeToDate(substance.doseTime);
+            const now = new Date();
+            
+            // Calculate hours since dose
+            const hoursSinceDose = (now - doseTime) / (1000 * 60 * 60);
+            
+            // Timeline spans: 12 hours before now to enough future to show 5 half-lives
+            const startHours = -12; // 12 hours ago
+            const endHours = Math.max(substance.halfLife * 5 - hoursSinceDose, 12); // At least 12 hours into future
+            const totalTimeSpan = endHours - startHours;
+            const timeStepHours = totalTimeSpan / 300; // 300 data points for smooth curve
+            
+            for (let relativeHours = startHours; relativeHours <= endHours; relativeHours += timeStepHours) {
+                const hoursFromDose = hoursSinceDose + relativeHours;
+                const currentTime = new Date(now.getTime() + relativeHours * 60 * 60 * 1000);
+                
+                let remainingDose = 0;
+                if (hoursFromDose >= 0) {
+                    // Calculate absorption factor based on route and time since dose
+                    const absorptionFactor = calculateAbsorptionFactor(hoursFromDose, substance.route);
+                    
+                    // Calculate decay from the absorbed amount
+                    const decayFactor = Math.pow(0.5, hoursFromDose / substance.halfLife);
+                    
+                    // Combine absorption and decay
+                    remainingDose = substance.dose * absorptionFactor * decayFactor;
+                }
+                // Before dose time, dose is 0
+                
+                data.push({
+                    x: currentTime.getTime(), // Use timestamp for x-axis
+                    y: remainingDose,
+                    actualTime: currentTime,
+                    hoursFromDose: hoursFromDose,
+                    isPast: relativeHours < 0,
+                    isFuture: relativeHours > 0
+                });
+            }
+            
+            return data;
+        }
+
+        /**
+         * Calculate milestones for timeline
+         */
+        function calculateMilestonesWithTime(substance) {
+            const milestones = [];
+            const percentages = [50, 25, 12.5, 6.25, 3.125];
+            const doseTime = timeToDate(substance.doseTime);
+            const now = new Date();
+            
+            // Add dose point (100%)
+            milestones.push({
+                x: doseTime.getTime(),
+                y: substance.dose,
+                actualTime: doseTime,
+                percentage: 100,
+                halfLives: 0,
+                substance: substance.name,
+                isDosePoint: true
+            });
+            
+            // Add current point if dose has already been taken
+            const hoursSinceDose = (now - doseTime) / (1000 * 60 * 60);
+            if (hoursSinceDose > 0) {
+                const currentDose = substance.dose * Math.pow(0.5, hoursSinceDose / substance.halfLife);
+                const currentPercentage = (currentDose / substance.dose) * 100;
+                
+                milestones.push({
+                    x: now.getTime(),
+                    y: currentDose,
+                    actualTime: now,
+                    percentage: currentPercentage,
+                    halfLives: hoursSinceDose / substance.halfLife,
+                    substance: substance.name,
+                    isCurrentPoint: true
+                });
+            }
+            
+            // Add future half-life milestones
+            for (let i = 0; i < percentages.length; i++) {
+                const hours = substance.halfLife * (i + 1);
+                const time = new Date(doseTime.getTime() + hours * 60 * 60 * 1000);
+                const dose = substance.dose * (percentages[i] / 100);
+                
+                // Only add if it's in the future (or very recent past)
+                if (time > new Date(now.getTime() - 60 * 60 * 1000)) { // Within last hour or future
+                    milestones.push({
+                        x: time.getTime(),
+                        y: dose,
+                        actualTime: time,
+                        percentage: percentages[i],
+                        halfLives: i + 1,
+                        substance: substance.name
+                    });
+                }
+            }
+            
+            return milestones;
+        }
+
+        /**
+         * Format timestamp to time label
+         */
+        function formatTimeLabel(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffHours = (timestamp - now) / (1000 * 60 * 60);
+            
+            // For times within ±6 hours, show relative time
+            if (Math.abs(diffHours) <= 6) {
+                if (Math.abs(diffHours) < 0.1) {
+                    return 'Now';
+                } else if (diffHours < 0) {
+                    return `${Math.abs(diffHours).toFixed(1)}h ago`;
+                } else {
+                    return `+${diffHours.toFixed(1)}h`;
+                }
+            }
+            
+            // For other times, show actual time
+            return date.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit', 
+                hour12: true 
+            });
+        }
+        
+        /**
+         * Get timeline bounds
+         */
+        function getTimelineBounds() {
+            const now = new Date();
+            const start = new Date(now.getTime() - 12 * 60 * 60 * 1000); // 12 hours ago
+            
+            // End time should show at least 12 hours into future, or enough to show all decay curves
+            let maxEndTime = new Date(now.getTime() + 12 * 60 * 60 * 1000); // Default 12 hours ahead
+            
+            substances.forEach(substance => {
+                const doseTime = timeToDate(substance.doseTime);
+                const fiveHalfLives = new Date(doseTime.getTime() + substance.halfLife * 5 * 60 * 60 * 1000);
+                if (fiveHalfLives > maxEndTime) {
+                    maxEndTime = fiveHalfLives;
+                }
+            });
+            
+            return { start: start.getTime(), end: maxEndTime.getTime() };
+        }
+
+        /**
+         * Calculate personalized metabolism multiplier
+         */
+        function getMetabolismMultiplier(substanceName) {
+            const age = parseInt(document.getElementById('age').value) || 31;
+            const weight = parseInt(document.getElementById('weight').value) || 155;
+            const sex = document.getElementById('sex').value;
+            // These fields don't exist in THC-only version, so set defaults
+            const smoking = 'none'; // Default to no smoking for THC-only version
+            const alcohol = 'moderate'; // Default to moderate alcohol use
+            const exercise = document.getElementById('exercise').value;
+            
+            let multiplier = 1.0;
+            
+            // Age factor (metabolism slows ~1% per year after 30)
+            if (age > 30) {
+                multiplier *= (1 - (age - 30) * 0.01);
+            }
+            
+            // Weight factor (lower weight = faster clearance per kg)
+            const avgWeight = 170; // Average adult weight
+            multiplier *= Math.pow(avgWeight / weight, 0.25);
+            
+            // Sex factor (varies by substance)
+            if (sex === 'female') {
+                if (substanceName.toLowerCase() === 'caffeine') {
+                    multiplier *= 1.15; // Women metabolize caffeine faster
+                } else if (substanceName.toLowerCase() === 'alcohol') {
+                    multiplier *= 0.85; // Women metabolize alcohol slower
+                }
+            }
+            
+            // Smoking factor (induces CYP1A2 enzyme)
+            if (smoking === 'light') {
+                if (substanceName.toLowerCase() === 'caffeine') multiplier *= 1.2;
+            } else if (smoking === 'moderate') {
+                if (substanceName.toLowerCase() === 'caffeine') multiplier *= 1.3;
+                if (substanceName.toLowerCase() === 'nicotine') multiplier *= 1.15;
+            } else if (smoking === 'heavy') {
+                if (substanceName.toLowerCase() === 'caffeine') multiplier *= 1.4;
+                if (substanceName.toLowerCase() === 'nicotine') multiplier *= 1.25;
+            }
+            
+            // Alcohol factor (former alcoholics often have adapted liver enzymes)
+            if (alcohol === 'none') {
+                // Former alcoholics may have faster metabolism
+                multiplier *= 1.1;
+            }
+            
+            // Exercise factor (increases liver blood flow and enzyme activity)
+            if (exercise === 'light') {
+                multiplier *= 1.05;
+            } else if (exercise === 'moderate') {
+                multiplier *= 1.1;
+            } else if (exercise === 'high') {
+                multiplier *= 1.15;
+            }
+            
+            // Substance-specific adjustments
+            if (substanceName.toLowerCase() === 'thc') {
+                // THC is fat-soluble, lower weight = less storage
+                multiplier *= Math.pow(avgWeight / weight, 0.3);
+            } else if (substanceName.toLowerCase() === 'adderall') {
+                // Adderall metabolism affected by nicotine and exercise
+                if (smoking !== 'none') {
+                    multiplier *= 1.1; // Slight increase in metabolism
+                }
+            }
+            
+            return multiplier;
+        }
+        
+        /**
+         * Get personalized half-life
+         */
+        function getPersonalizedHalfLife(substanceName, baseHalfLife) {
+            const multiplier = getMetabolismMultiplier(substanceName);
+            // Higher multiplier = faster metabolism = shorter half-life
+            return baseHalfLife / multiplier;
+        }
+        
+        /**
+         * Toggle profile section visibility
+         */
+        function toggleProfile() {
+            const content = document.getElementById('profile-content');
+            const toggleBtn = document.getElementById('toggle-btn');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                toggleBtn.textContent = '▼';
+            } else {
+                content.style.display = 'none';
+                toggleBtn.textContent = '▶';
+            }
+        }
+        
+        /**
+         * Toggle Notion config section visibility
+         */
+        function toggleNotionConfig() {
+            const content = document.getElementById('notion-config-content');
+            const toggleBtn = document.getElementById('notion-toggle-btn');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                toggleBtn.textContent = '▼';
+            } else {
+                content.style.display = 'none';
+                toggleBtn.textContent = '▶';
+            }
+        }
+
+        /**
+         * Get next available color
+         */
+        function getNextColor() {
+            const color = substanceColors[currentColorIndex % substanceColors.length];
+            currentColorIndex++;
+            return color;
+        }
+
+        /**
+         * Get route options for substance
+         */
+        function getRouteOptions(substanceName) {
+            const routes = {
+                thc: [
+                    { value: 'edible', label: 'Edible', placeholder: 'Amount in mg', conversion: 1 },
+                    { value: 'flower', label: 'Flower (smoked)', placeholder: 'Amount in mg', conversion: 1 },
+                    { value: 'vape_pen', label: 'Vape Pen', placeholder: 'Amount in mg', conversion: 1 },
+                    { value: 'direct_mg', label: 'Direct (mg)', placeholder: 'Amount in mg', conversion: 1 }
+                ]
+            };
+            return routes[substanceName.toLowerCase()] || [];
+        }
+        
+        /**
+         * Get route-adjusted half-life
+         */
+        function getRouteAdjustedHalfLife(substanceName, baseHalfLife, route) {
+            const adjustments = {
+                thc: {
+                    'edible': 3.0,          // Edibles have much longer half-life (first-pass metabolism creates active metabolites)
+                    'flower': 1.0,          // Smoked THC baseline
+                    'vape_pen': 0.9,        // Vaporized slightly faster clearance
+                    'direct_mg': 1.0
+                }
+            };
+            
+            const substanceAdjustments = adjustments[substanceName.toLowerCase()];
+            if (substanceAdjustments && substanceAdjustments[route]) {
+                return baseHalfLife * substanceAdjustments[route];
+            }
+            return baseHalfLife;
+        }
+        
+        /**
+         * Handle route selection
+         */
+        function handleRouteSelection() {
+            const routeSelect = document.getElementById('route-select');
+            const doseInput = document.getElementById('initial-dose');
+            const doseLabel = document.getElementById('dose-label');
+            const halfLifeDisplay = document.getElementById('calculated-halflife');
+            const selectedRoute = routeSelect.value;
+            
+            if (!selectedRoute) {
+                // No route selected
+                doseInput.placeholder = 'Select route first';
+                doseInput.disabled = true;
+                doseLabel.textContent = 'Amount:';
+                halfLifeDisplay.value = '';
+                return;
+            }
+            
+            // Enable dose input and update based on route
+            doseInput.disabled = false;
+            
+            // Calculate and display the half-life for this route
+            const calculatedHalfLife = calculateTHCHalfLife(selectedRoute);
+            halfLifeDisplay.value = calculatedHalfLife.toFixed(1) + 'h';
+            
+            switch (selectedRoute) {
+                case 'flower':
+                    doseLabel.textContent = 'Amount (grams):';
+                    doseInput.placeholder = 'e.g., 0.5';
+                    doseInput.step = '0.1';
+                    break;
+                case 'edible':
+                    doseLabel.textContent = 'Amount (mg):';
+                    doseInput.placeholder = 'e.g., 10';
+                    doseInput.step = '1';
+                    break;
+                case 'vape':
+                    doseLabel.textContent = 'Number of Puffs:';
+                    doseInput.placeholder = 'e.g., 5';
+                    doseInput.step = '1';
+                    break;
+                default:
+                    doseLabel.textContent = 'Amount (mg):';
+                    doseInput.placeholder = 'e.g., 10';
+                    doseInput.step = '1';
+            }
+        }
+        
+        /**
+         * Update half-life based on route
+         */
+        function updateHalfLifeWithRoute() {
+            const select = document.getElementById('substance-select');
+            const routeSelect = document.getElementById('route-select');
+            const halfLifeInput = document.getElementById('half-life');
+            
+            if (select.value && select.value !== 'custom|' && routeSelect.value) {
+                const [name, baseHalfLife] = select.value.split('|');
+                let adjustedHalfLife = parseFloat(baseHalfLife);
+                
+                // Apply route adjustment first
+                adjustedHalfLife = getRouteAdjustedHalfLife(name, adjustedHalfLife, routeSelect.value);
+                
+                // Then apply personal metabolism adjustments
+                const personalizedHalfLife = getPersonalizedHalfLife(name, adjustedHalfLife);
+                halfLifeInput.value = personalizedHalfLife.toFixed(1);
+            }
+        }
+        
+        /**
+         * Get bioavailability factor for route of administration
+         */
+        function getBioavailabilityFactor(route) {
+            const bioavailability = {
+                'flower': 0.22,    // Smoking (joint/pipe): 10-25% absorbed, using 22% midpoint
+                'vape': 0.35,      // Dry herb vaporizer: 25-45% absorbed, using 35% midpoint
+                'vape_pen': 0.40,  // Vape cart/dab pen: 30-50% absorbed, using 40% midpoint
+                'edible': 0.15,    // Edibles: 6-20% absorbed due to first-pass metabolism, using 15% average
+                'direct_mg': 1.0   // Direct measurement - assume bioavailability already accounted for
+            };
+            
+            return bioavailability[route] || 1.0;
+        }
+        
+        /**
+         * Convert dose based on route with THC-specific calculations and bioavailability
+         */
+        function convertDoseByRoute(inputAmount, substanceName, route) {
+            if (substanceName.toLowerCase() === 'thc') {
+                let totalTHC = 0;
+                
+                switch (route) {
+                    case 'flower':
+                        // Assume average THC flower is 20%, convert grams to mg THC
+                        // inputAmount in grams -> mg THC
+                        totalTHC = inputAmount * 1000 * 0.20; // 1g = 1000mg, 20% THC
+                        break;
+                    case 'edible':
+                        // Direct mg input for edibles
+                        totalTHC = inputAmount;
+                        break;
+                    case 'vape':
+                        // Assume average vape cartridge is 80% THC, ~2mg per puff
+                        totalTHC = inputAmount * 2.0;
+                        break;
+                    default:
+                        totalTHC = inputAmount;
+                }
+                
+                // Apply bioavailability factor to get absorbed dose
+                const bioavailability = getBioavailabilityFactor(route);
+                const absorbedDose = totalTHC * bioavailability;
+                
+                return absorbedDose;
+            }
+            return inputAmount;
+        }
+        
+        /**
+         * Calculate THC half-life based on route and personal factors
+         */
+        function calculateTHCHalfLife(route) {
+            const baseHalfLife = 24; // Base THC half-life in hours
+            let routeAdjustedHalfLife = baseHalfLife;
+            
+            // Apply route adjustments
+            switch (route) {
+                case 'edible':
+                    routeAdjustedHalfLife = baseHalfLife * 3.0; // 72 hours for edibles
+                    break;
+                case 'flower':
+                    routeAdjustedHalfLife = baseHalfLife * 1.0; // Baseline
+                    break;
+                case 'vape':
+                    routeAdjustedHalfLife = baseHalfLife * 0.9; // Slightly faster
+                    break;
+                default:
+                    routeAdjustedHalfLife = baseHalfLife;
+            }
+            
+            // Apply personal metabolism factors
+            const personalizedHalfLife = getPersonalizedHalfLife('thc', routeAdjustedHalfLife);
+            
+            return personalizedHalfLife;
+        }
+
+        /**
+         * Handle substance selection from dropdown
+         */
+        function handleSubstanceSelection() {
+            const select = document.getElementById('substance-select');
+            const customNameGroup = document.getElementById('custom-name-group');
+            const routeGroup = document.getElementById('route-group');
+            const routeSelect = document.getElementById('route-select');
+            const substanceNameInput = document.getElementById('substance-name');
+            const halfLifeInput = document.getElementById('half-life');
+            const doseInput = document.getElementById('initial-dose');
+            const doseLabel = doseInput.parentElement.querySelector('label');
+            
+            const selectedValue = select.value;
+            
+            if (selectedValue === '') {
+                // No selection
+                customNameGroup.style.display = 'none';
+                routeGroup.style.display = 'none';
+                substanceNameInput.value = '';
+                halfLifeInput.value = '';
+                doseInput.placeholder = 'e.g., 100';
+                doseLabel.textContent = 'Initial Dose (mg):';
+            } else if (selectedValue === 'custom|') {
+                // Custom substance selected
+                customNameGroup.style.display = 'block';
+                routeGroup.style.display = 'none';
+                substanceNameInput.value = '';
+                halfLifeInput.value = '';
+                doseInput.placeholder = 'e.g., 100';
+                doseLabel.textContent = 'Initial Dose (mg):';
+            } else {
+                // Predefined substance selected
+                customNameGroup.style.display = 'none';
+                const [name, baseHalfLife] = selectedValue.split('|');
+                const substanceName = name.charAt(0).toUpperCase() + name.slice(1);
+                substanceNameInput.value = substanceName;
+                
+                // Check if this substance has route options
+                const routes = getRouteOptions(name);
+                if (routes.length > 0) {
+                    routeGroup.style.display = 'block';
+                    
+                    // Populate route options
+                    routeSelect.innerHTML = '<option value="">Select route...</option>';
+                    routes.forEach(route => {
+                        const option = document.createElement('option');
+                        option.value = route.value;
+                        option.textContent = route.label;
+                        routeSelect.appendChild(option);
+                    });
+                    
+                    // Don't set half-life until route is selected
+                    halfLifeInput.value = '';
+                } else {
+                    routeGroup.style.display = 'none';
+                    
+                    // Calculate personalized half-life for substances without routes
+                    const personalizedHalfLife = getPersonalizedHalfLife(name, parseFloat(baseHalfLife));
+                    halfLifeInput.value = personalizedHalfLife.toFixed(1);
+                }
+                
+                // Reset dose input
+                doseInput.placeholder = 'e.g., 100';
+                doseLabel.textContent = 'Initial Dose (mg):';
+            }
+        }
+
+        /**
+         * Get the current substance name
+         */
+        function getCurrentSubstanceName() {
+            const select = document.getElementById('substance-select');
+            const customNameInput = document.getElementById('substance-name');
+            
+            if (select.value === 'custom|') {
+                return customNameInput.value.trim();
+            } else if (select.value) {
+                const [name] = select.value.split('|');
+                return name.charAt(0).toUpperCase() + name.slice(1);
+            }
+            return '';
+        }
+
+        /**
+         * Add a new substance
+         */
+        function addSubstance() {
+            console.log('addSubstance function called');
+            
+            // For THC plotter, we always use THC as the substance name
+            const name = 'THC';
+            const doseTime = document.getElementById('dose-time').value;
+            const inputAmount = parseFloat(document.getElementById('initial-dose').value);
+            const routeSelect = document.getElementById('route-select');
+            const selectedRoute = routeSelect.value;
+            
+            console.log('Form values:', { name, doseTime, inputAmount, selectedRoute });
+
+            // Validate inputs
+            if (!doseTime) {
+                alert('Please select a dose time.');
+                console.log('Validation failed: no dose time');
+                return;
+            }
+            if (isNaN(inputAmount) || inputAmount <= 0) {
+                alert('Please enter a valid positive amount.');
+                console.log('Validation failed: invalid amount:', inputAmount);
+                return;
+            }
+            if (!selectedRoute) {
+                alert('Please select a route of administration.');
+                console.log('Validation failed: no route selected');
+                return;
+            }
+            
+            console.log('All validations passed, proceeding...');
+
+            try {
+                // Convert dose based on route (e.g., grams of flower to mg THC)
+                console.log('Converting dose...');
+                const actualDose = convertDoseByRoute(inputAmount, name, selectedRoute);
+                console.log('Actual dose:', actualDose);
+                
+                // Calculate half-life based on route and personal factors
+                console.log('Calculating half-life...');
+                const halfLife = calculateTHCHalfLife(selectedRoute);
+                console.log('Half-life:', halfLife);
+                
+                // Get route display name
+                console.log('Getting route display name...');
+                let routeDisplay = '';
+                switch (selectedRoute) {
+                    case 'flower': routeDisplay = 'Flower (smoked)'; break;
+                    case 'edible': routeDisplay = 'Edible'; break;
+                    case 'vape': routeDisplay = 'Vape'; break;
+                    default: routeDisplay = selectedRoute;
+                }
+                console.log('Route display:', routeDisplay);
+
+                // Create substance object
+                console.log('Creating substance object...');
+                const substance = {
+                    id: Date.now().toString(),
+                    name: name,
+                    doseTime: doseTime,
+                    dose: actualDose,
+                    halfLife: halfLife,
+                    color: getNextColor(),
+                    route: selectedRoute || 'direct_mg',
+                    routeDisplay: routeDisplay,
+                    inputAmount: inputAmount  // Store original input for display
+                };
+                console.log('Substance object created:', substance);
+
+                // Add to substances array
+                console.log('Adding to substances array...');
+                substances.push(substance);
+                console.log('Substances array length:', substances.length);
+
+                // Clear form
+                console.log('Clearing form...');
+                const routeSelectElement = document.getElementById('route-select');
+                const doseInput = document.getElementById('initial-dose');
+                const doseLabel = document.getElementById('dose-label');
+                const halfLifeDisplay = document.getElementById('calculated-halflife');
+                
+                routeSelectElement.value = '';
+                document.getElementById('dose-time').value = getCurrentTime();
+                doseInput.value = '';
+                doseInput.disabled = true;
+                doseInput.placeholder = 'Select route first';
+                doseLabel.textContent = 'Amount:';
+                halfLifeDisplay.value = '';
+                console.log('Form cleared');
+
+                // Update display
+                console.log('Updating display...');
+                updateSubstancesList();
+                updateChart();
+                console.log('Display updated - addSubstance completed successfully!');
+                
+            } catch (error) {
+                console.error('Error in addSubstance:', error);
+                alert('Error adding substance: ' + error.message);
+            }
+        }
+
+        /**
+         * Edit a substance
+         */
+        function editSubstance(id) {
+            const substance = substances.find(s => s.id === id);
+            if (!substance) return;
+            
+            // Populate form with existing values
+            const substanceSelect = document.getElementById('substance-select');
+            const customNameGroup = document.getElementById('custom-name-group');
+            const routeGroup = document.getElementById('route-group');
+            const routeSelect = document.getElementById('route-select');
+            const substanceNameInput = document.getElementById('substance-name');
+            const doseTimeInput = document.getElementById('dose-time');
+            const initialDoseInput = document.getElementById('initial-dose');
+            const halfLifeInput = document.getElementById('half-life');
+            const doseLabel = initialDoseInput.parentElement.querySelector('label');
+            
+            // Find matching predefined substance or use custom
+            let foundMatch = false;
+            for (let option of substanceSelect.options) {
+                if (option.value.startsWith(substance.name.toLowerCase() + '|')) {
+                    substanceSelect.value = option.value;
+                    foundMatch = true;
+                    break;
+                }
+            }
+            
+            if (!foundMatch) {
+                substanceSelect.value = 'custom|';
+                customNameGroup.style.display = 'block';
+                substanceNameInput.value = substance.name;
+            } else {
+                customNameGroup.style.display = 'none';
+                substanceNameInput.value = substance.name;
+            }
+            
+            // Handle route selection
+            const routes = getRouteOptions(substance.name);
+            if (routes.length > 0) {
+                routeGroup.style.display = 'block';
+                
+                // Populate route options
+                routeSelect.innerHTML = '<option value="">Select route...</option>';
+                routes.forEach(route => {
+                    const option = document.createElement('option');
+                    option.value = route.value;
+                    option.textContent = route.label;
+                    if (route.value === substance.route) {
+                        option.selected = true;
+                    }
+                    routeSelect.appendChild(option);
+                });
+                
+                // Update dose input based on route
+                if (substance.route && substance.route !== 'direct_mg') {
+                    const routeData = routes.find(r => r.value === substance.route);
+                    if (routeData) {
+                        initialDoseInput.placeholder = routeData.placeholder;
+                        if (substance.route.includes('puffs')) {
+                            doseLabel.textContent = 'Number of Puffs:';
+                        } else if (substance.route.includes('pouch')) {
+                            doseLabel.textContent = 'Number of Pouches:';
+                        } else if (substance.route.includes('coffee_cups')) {
+                            doseLabel.textContent = 'Number of Cups (8oz):';
+                        } else {
+                            doseLabel.textContent = 'Amount (mg):';
+                        }
+                        initialDoseInput.value = substance.inputAmount || (substance.dose / routeData.conversion);
+                    }
+                } else {
+                    initialDoseInput.value = substance.dose;
+                }
+            } else {
+                routeGroup.style.display = 'none';
+                initialDoseInput.value = substance.dose;
+                doseLabel.textContent = 'Initial Dose (mg):';
+            }
+            
+            doseTimeInput.value = substance.doseTime;
+            halfLifeInput.value = substance.halfLife;
+            
+            // Remove the substance being edited
+            removeSubstance(id);
+            
+            // Scroll to form
+            document.getElementById('decay-form').scrollIntoView({ behavior: 'smooth' });
+            
+            // Focus on first empty field or dose input
+            if (!substanceSelect.value) {
+                substanceSelect.focus();
+            } else {
+                initialDoseInput.focus();
+                initialDoseInput.select();
+            }
+        }
+
+        /**
+         * Remove a substance
+         */
+        function removeSubstance(id) {
+            substances = substances.filter(s => s.id !== id);
+            updateSubstancesList();
+            updateChart();
+        }
+
+        /**
+         * Clear all substances
+         */
+        function clearAllSubstances() {
+            substances = [];
+            currentColorIndex = 0;
+            updateSubstancesList();
+            updateChart();
+        }
+
+        /**
+         * Group substances by name for stacking calculations
+         */
+        function groupSubstancesByName() {
+            const grouped = {};
+            
+            substances.forEach(substance => {
+                const key = substance.name.toLowerCase();
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        name: substance.name,
+                        doses: [],
+                        color: substance.color // Use first color for this substance type
+                    };
+                }
+                grouped[key].doses.push(substance);
+            });
+            
+            return grouped;
+        }
+        
+        /**
+         * Calculate stacked (cumulative) decay data for a substance type with dramatic peaks and onset delays
+         */
+        function calculateStackedDecayData(substanceGroup) {
+            const data = [];
+            const now = new Date();
+            
+            // Calculate time bounds for this substance group
+            const timelineBounds = getTimelineBounds();
+            const startTime = timelineBounds.start;
+            const endTime = timelineBounds.end;
+            
+            // Sort doses by time to identify peak moments
+            const sortedDoses = [...substanceGroup.doses].sort((a, b) => {
+                const timeA = timeToDate(a.doseTime).getTime();
+                const timeB = timeToDate(b.doseTime).getTime();
+                return timeA - timeB;
+            });
+            
+            // Create critical time points to ensure we capture peaks and onset curves
+            const criticalTimes = new Set();
+            sortedDoses.forEach(dose => {
+                const doseTime = timeToDate(dose.doseTime).getTime();
+                const onsetDelay = getOnsetDelay(dose.route) * 60 * 60 * 1000; // Convert to ms
+                
+                // Add points around dose time and onset period
+                criticalTimes.add(doseTime - 60000); // 1 minute before dose
+                criticalTimes.add(doseTime); // Exact dose time
+                
+                // Add points during onset period for smooth curves
+                if (onsetDelay > 300000) { // If onset > 5 minutes, add intermediate points
+                    for (let i = 1; i <= 10; i++) {
+                        criticalTimes.add(doseTime + (onsetDelay * i / 10));
+                    }
+                }
+                
+                criticalTimes.add(doseTime + onsetDelay); // End of onset period
+                criticalTimes.add(doseTime + onsetDelay + 60000); // 1 minute after onset
+            });
+            
+            // Generate regular time steps
+            const timeStepMs = (endTime - startTime) / 300; // 300 regular points
+            const allTimePoints = [];
+            
+            // Add regular time points
+            for (let timestamp = startTime; timestamp <= endTime; timestamp += timeStepMs) {
+                allTimePoints.push(timestamp);
+            }
+            
+            // Add critical time points
+            criticalTimes.forEach(time => {
+                if (time >= startTime && time <= endTime) {
+                    allTimePoints.push(time);
+                }
+            });
+            
+            // Sort all time points and remove duplicates
+            const uniqueTimePoints = [...new Set(allTimePoints)].sort((a, b) => a - b);
+            
+            // Calculate data for each time point
+            uniqueTimePoints.forEach(timestamp => {
+                let totalDose = 0;
+                const currentTime = new Date(timestamp);
+                
+                // Sum up contribution from all doses of this substance
+                substanceGroup.doses.forEach(dose => {
+                    const doseTime = timeToDate(dose.doseTime);
+                    const hoursFromDose = (currentTime - doseTime) / (1000 * 60 * 60);
+                    
+                    if (hoursFromDose >= 0) {
+                        // Calculate absorption factor based on route and time since dose
+                        const absorptionFactor = calculateAbsorptionFactor(hoursFromDose, dose.route);
+                        
+                        // Calculate decay from the absorbed amount
+                        const decayFactor = Math.pow(0.5, hoursFromDose / dose.halfLife);
+                        
+                        // Combine absorption and decay
+                        const remainingFromThisDose = dose.dose * absorptionFactor * decayFactor;
+                        totalDose += remainingFromThisDose;
+                    }
+                });
+                
+                data.push({
+                    x: timestamp,
+                    y: totalDose,
+                    actualTime: currentTime,
+                    isPast: timestamp < now.getTime(),
+                    isFuture: timestamp > now.getTime()
+                });
+            });
+            
+            return data;
+        }
+        
+        /**
+         * Calculate stacked milestones for a substance group
+         */
+        function calculateStackedMilestones(substanceGroup) {
+            const milestones = [];
+            const now = new Date();
+            
+            // Sort doses by time to calculate cumulative totals correctly
+            const sortedDoses = [...substanceGroup.doses].sort((a, b) => {
+                const timeA = timeToDate(a.doseTime).getTime();
+                const timeB = timeToDate(b.doseTime).getTime();
+                return timeA - timeB;
+            });
+            
+            // Add dose points showing cumulative total at each dose time
+            sortedDoses.forEach((dose, index) => {
+                const doseTime = timeToDate(dose.doseTime);
+                
+                // Calculate total substance level at this dose time (before taking this dose)
+                let totalBeforeDose = 0;
+                sortedDoses.forEach((prevDose, prevIndex) => {
+                    if (prevIndex < index) { // Only consider previous doses
+                        const prevDoseTime = timeToDate(prevDose.doseTime);
+                        const hoursFromPrevDose = (doseTime - prevDoseTime) / (1000 * 60 * 60);
+                        if (hoursFromPrevDose >= 0) {
+                            totalBeforeDose += prevDose.dose * Math.pow(0.5, hoursFromPrevDose / prevDose.halfLife);
+                        }
+                    }
+                });
+                
+                // Total after taking this dose
+                const totalAfterDose = totalBeforeDose + dose.dose;
+                
+                milestones.push({
+                    x: doseTime.getTime(),
+                    y: totalAfterDose, // Cumulative total after this dose
+                    actualTime: doseTime,
+                    percentage: 100,
+                    halfLives: 0,
+                    substance: substanceGroup.name,
+                    isDosePoint: true,
+                    doseIndex: index,
+                    individualDose: dose.dose,
+                    cumulativeBeforeDose: totalBeforeDose
+                });
+            });
+            
+            // Add current total level with onset delays
+            let currentTotal = 0;
+            substanceGroup.doses.forEach(dose => {
+                const doseTime = timeToDate(dose.doseTime);
+                const hoursFromDose = (now - doseTime) / (1000 * 60 * 60);
+                
+                if (hoursFromDose >= 0) {
+                    // Calculate absorption factor based on route and time since dose
+                    const absorptionFactor = calculateAbsorptionFactor(hoursFromDose, dose.route);
+                    
+                    // Calculate decay from the absorbed amount
+                    const decayFactor = Math.pow(0.5, hoursFromDose / dose.halfLife);
+                    
+                    // Combine absorption and decay
+                    const remainingFromThisDose = dose.dose * absorptionFactor * decayFactor;
+                    currentTotal += remainingFromThisDose;
+                }
+            });
+            
+            if (currentTotal > 0) {
+                // Calculate what percentage this represents of total doses ever taken
+                const totalDosesEver = substanceGroup.doses.reduce((sum, dose) => sum + dose.dose, 0);
+                const currentPercentage = (currentTotal / totalDosesEver) * 100;
+                
+                milestones.push({
+                    x: now.getTime(),
+                    y: currentTotal,
+                    actualTime: now,
+                    percentage: currentPercentage,
+                    substance: substanceGroup.name,
+                    isCurrentPoint: true,
+                    isStacked: true
+                });
+            }
+            
+            return milestones;
+        }
+        
+        /**
+         * Update the substances list display
+         */
+        function updateSubstancesList() {
+            const listDiv = document.getElementById('substances-list');
+            const contentDiv = document.getElementById('substances-content');
+            
+            if (substances.length === 0) {
+                listDiv.style.display = 'none';
+                return;
+            }
+            
+            listDiv.style.display = 'block';
+            
+            // Group substances and show stacking info
+            const grouped = groupSubstancesByName();
+            
+            let content = '';
+            
+            // Show individual doses grouped by substance
+            Object.values(grouped).forEach(group => {
+                if (group.doses.length > 1) {
+                    // Multiple doses - show group header
+                    const totalDose = group.doses.reduce((sum, dose) => sum + dose.dose, 0);
+                    content += `
+                        <div class="substance-group-header" style="border-left-color: ${group.color}; background-color: ${group.color}15; padding: 8px; margin: 10px 0; border-radius: 5px; border-left: 4px solid;">
+                            <div style="font-weight: bold; font-size: 16px; color: #333;">${group.name} (${group.doses.length} doses)</div>
+                            <div style="font-size: 14px; color: #666;">Total: ${totalDose}mg • Stacked levels shown on chart</div>
+                        </div>
+                    `;
+                    
+                    // Show individual doses within group
+                    group.doses.forEach((dose, index) => {
+                        const doseTime = timeToDate(dose.doseTime);
+                        let doseDisplay = `${dose.dose.toFixed(1)}mg`;
+                        
+                        // Show original input if different from calculated dose
+                        if (dose.inputAmount && dose.inputAmount !== dose.dose && dose.routeDisplay) {
+                            const bioavailability = getBioavailabilityFactor(dose.route);
+                            const bioPercent = Math.round(bioavailability * 100);
+                            
+                            if (dose.route && dose.route.includes('puffs')) {
+                                doseDisplay = `${dose.inputAmount} puffs (${dose.dose.toFixed(1)}mg absorbed, ~${bioPercent}%)`;
+                            } else if (dose.route && dose.route.includes('pouch')) {
+                                doseDisplay = `${dose.inputAmount} pouches (${dose.dose.toFixed(1)}mg absorbed, ~${bioPercent}%)`;
+                            } else if (dose.route && dose.route.includes('coffee_cups')) {
+                                doseDisplay = `${dose.inputAmount} cups (${dose.dose.toFixed(1)}mg absorbed, ~${bioPercent}%)`;
+                            } else {
+                                // Calculate original THC amount before bioavailability
+                                const originalTHC = dose.dose / bioavailability;
+                                doseDisplay = `${dose.inputAmount} ${dose.routeDisplay} (${originalTHC.toFixed(0)}mg THC → ${dose.dose.toFixed(1)}mg absorbed, ~${bioPercent}%)`;
+                            }
+                        }
+                        
+                        content += `
+                            <div class="substance-item" style="border-left-color: ${dose.color}; margin-left: 20px; opacity: 0.8;">
+                                <div class="substance-info">
+                                    <div class="substance-name">Dose #${index + 1}${dose.routeDisplay ? ' (' + dose.routeDisplay + ')' : ''}</div>
+                                    <div class="substance-details">
+                                        ${doseDisplay} at ${formatTime(doseTime)} • t½: ${dose.halfLife.toFixed(1)}h
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 5px;">
+                                    <button class="edit-btn" onclick="editSubstance('${dose.id}')" style="background-color: #2196F3; color: white; border: none; border-radius: 3px; padding: 5px 10px; cursor: pointer; font-size: 12px;">Edit</button>
+                                    <button class="remove-btn" onclick="removeSubstance('${dose.id}')">Remove</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    // Single dose - show normally
+                    const dose = group.doses[0];
+                    const doseTime = timeToDate(dose.doseTime);
+                    
+                    let doseDisplay = `${dose.dose.toFixed(1)}mg`;
+                    let nameDisplay = dose.name;
+                    
+                    // Show original input if different from calculated dose
+                    if (dose.inputAmount && dose.inputAmount !== dose.dose && dose.routeDisplay) {
+                        nameDisplay += ` (${dose.routeDisplay})`;
+                        if (dose.route && dose.route.includes('puffs')) {
+                            doseDisplay = `${dose.inputAmount} puffs (${dose.dose.toFixed(1)}mg)`;
+                        } else if (dose.route && dose.route.includes('pouch')) {
+                            doseDisplay = `${dose.inputAmount} pouches (${dose.dose.toFixed(1)}mg)`;
+                        } else if (dose.route && dose.route.includes('coffee_cups')) {
+                            doseDisplay = `${dose.inputAmount} cups (${dose.dose.toFixed(1)}mg)`;
+                        } else {
+                            doseDisplay = `${dose.inputAmount} ${dose.routeDisplay} (${dose.dose.toFixed(1)}mg)`;
+                        }
+                    }
+                    
+                    content += `
+                        <div class="substance-item" style="border-left-color: ${dose.color}">
+                            <div class="substance-info">
+                                <div class="substance-name">${nameDisplay}</div>
+                                <div class="substance-details">
+                                    ${doseDisplay} at ${formatTime(doseTime)} • t½: ${dose.halfLife.toFixed(1)}h
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="edit-btn" onclick="editSubstance('${dose.id}')" style="background-color: #2196F3; color: white; border: none; border-radius: 3px; padding: 5px 10px; cursor: pointer; font-size: 12px;">Edit</button>
+                                <button class="remove-btn" onclick="removeSubstance('${dose.id}')">Remove</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            contentDiv.innerHTML = content;
+        }
+
+        /**
+         * Initialize the chart
+         */
+        function initializeChart() {
+            const ctx = document.getElementById('decay-chart').getContext('2d');
+            
+            decayChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Substance Decay Timeline (Past 12h ← Now → Future)',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        },
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                filter: function(legendItem, chartData) {
+                                    // Hide milestone datasets from legend
+                                    return !legendItem.text.includes('Milestones') && !legendItem.text.includes('Current');
+                                }
+                            }
+                        },
+                        tooltip: {
+                            mode: 'nearest',
+                            intersect: false,
+                            callbacks: {
+                                title: function(context) {
+                                    const timestamp = context[0].parsed.x;
+                                    const date = new Date(timestamp);
+                                    return date.toLocaleString('en-US', {
+                                        month: 'short',
+                                        day: 'numeric',
+                                        hour: 'numeric',
+                                        minute: '2-digit',
+                                        hour12: true
+                                    });
+                                },
+                                label: function(context) {
+                                    const datasetLabel = context.dataset.label;
+                                    const value = context.parsed.y;
+                                    
+                                    if (datasetLabel.includes('Current')) {
+                                        return `${context.dataset.substanceName} (Current): ${value.toFixed(2)} mg`;
+                                    } else if (datasetLabel.includes('Milestones')) {
+                                        const point = context.dataset.data[context.dataIndex];
+                                        return `${context.dataset.substanceName}: ${value.toFixed(2)} mg (${point.percentage?.toFixed(1)}%)`;
+                                    }
+                                    return `${datasetLabel}: ${value.toFixed(2)} mg`;
+                                },
+                                afterLabel: function(context) {
+                                    const timestamp = context.parsed.x;
+                                    const now = new Date();
+                                    const diffHours = (timestamp - now) / (1000 * 60 * 60);
+                                    
+                                    if (Math.abs(diffHours) < 0.1) {
+                                        return 'Right now';
+                                    } else if (diffHours < 0) {
+                                        return `${Math.abs(diffHours).toFixed(1)} hours ago`;
+                                    } else {
+                                        return `In ${diffHours.toFixed(1)} hours`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            title: {
+                                display: true,
+                                text: 'Timeline',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return formatTimeLabel(value);
+                                },
+                                maxTicksLimit: 8
+                            },
+                            grid: {
+                                color: function(context) {
+                                    const now = new Date().getTime();
+                                    // Highlight current time with a different color
+                                    if (Math.abs(context.tick.value - now) < 60 * 60 * 1000) { // Within 1 hour
+                                        return 'rgba(255, 0, 0, 0.3)';
+                                    }
+                                    return 'rgba(0, 0, 0, 0.1)';
+                                },
+                                lineWidth: function(context) {
+                                    const now = new Date().getTime();
+                                    // Make current time line thicker
+                                    if (Math.abs(context.tick.value - now) < 60 * 60 * 1000) {
+                                        return 2;
+                                    }
+                                    return 1;
+                                }
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Remaining Dose (mg)',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        /**
+         * Update dashboard tiles with current metrics
+         */
+        function updateDashboard() {
+            const dashboardDiv = document.getElementById('dashboard');
+            
+            if (substances.length === 0) {
+                dashboardDiv.style.display = 'none';
+                return;
+            }
+            
+            dashboardDiv.style.display = 'grid';
+            
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            
+            // Calculate current total level with onset delays
+            let currentTotal = 0;
+            substances.forEach(substance => {
+                const doseTime = timeToDate(substance.doseTime);
+                const hoursFromDose = (now - doseTime) / (1000 * 60 * 60);
+                
+                if (hoursFromDose >= 0) {
+                    // Calculate absorption factor based on route and time since dose
+                    const absorptionFactor = calculateAbsorptionFactor(hoursFromDose, substance.route);
+                    
+                    // Calculate decay from the absorbed amount
+                    const decayFactor = Math.pow(0.5, hoursFromDose / substance.halfLife);
+                    
+                    // Combine absorption and decay
+                    const remainingFromThisDose = substance.dose * absorptionFactor * decayFactor;
+                    currentTotal += remainingFromThisDose;
+                }
+            });
+            
+            // Calculate total daily intake
+            let dailyTotal = 0;
+            substances.forEach(substance => {
+                const doseTime = timeToDate(substance.doseTime);
+                const doseDate = doseTime.toISOString().split('T')[0];
+                if (doseDate === today) {
+                    dailyTotal += substance.dose;
+                }
+            });
+            
+            // Calculate time until 90% decay
+            let timeTo90Percent = '--';
+            let decaySublabel = 'no active doses';
+            if (currentTotal > 0) {
+                // Find the latest dose that's still contributing significantly
+                let latestSignificantTime = 0;
+                substances.forEach(substance => {
+                    const doseTime = timeToDate(substance.doseTime);
+                    const hoursFromDose = (now - doseTime) / (1000 * 60 * 60);
+                    
+                    if (hoursFromDose >= 0) {
+                        const remainingFromThisDose = substance.dose * Math.pow(0.5, hoursFromDose / substance.halfLife);
+                        if (remainingFromThisDose > 0.1) { // Still contributing meaningfully
+                            // Calculate when this dose will reach 10% (90% decay)
+                            const hoursTo10Percent = substance.halfLife * Math.log2(substance.dose / (substance.dose * 0.1));
+                            const timeWhenAt10Percent = doseTime.getTime() + (hoursTo10Percent * 60 * 60 * 1000);
+                            if (timeWhenAt10Percent > latestSignificantTime) {
+                                latestSignificantTime = timeWhenAt10Percent;
+                            }
+                        }
+                    }
+                });
+                
+                if (latestSignificantTime > now.getTime()) {
+                    const hoursRemaining = (latestSignificantTime - now.getTime()) / (1000 * 60 * 60);
+                    if (hoursRemaining < 1) {
+                        timeTo90Percent = Math.round(hoursRemaining * 60) + 'm';
+                        decaySublabel = 'minutes remaining';
+                    } else if (hoursRemaining < 24) {
+                        timeTo90Percent = hoursRemaining.toFixed(1) + 'h';
+                        decaySublabel = 'hours remaining';
+                    } else {
+                        timeTo90Percent = (hoursRemaining / 24).toFixed(1) + 'd';
+                        decaySublabel = 'days remaining';
+                    }
+                } else {
+                    timeTo90Percent = '0h';
+                    decaySublabel = 'nearly complete';
+                }
+            }
+            
+            // Calculate peak level today
+            let peakLevel = 0;
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const todayEnd = todayStart + 24 * 60 * 60 * 1000;
+            
+            // Sample every 10 minutes throughout today to find peak
+            for (let timestamp = todayStart; timestamp <= Math.min(todayEnd, now.getTime()); timestamp += 10 * 60 * 1000) {
+                let levelAtTime = 0;
+                const sampleTime = new Date(timestamp);
+                
+                substances.forEach(substance => {
+                    const doseTime = timeToDate(substance.doseTime);
+                    const hoursFromDose = (sampleTime - doseTime) / (1000 * 60 * 60);
+                    
+                    if (hoursFromDose >= 0) {
+                        // Calculate absorption factor based on route and time since dose
+                        const absorptionFactor = calculateAbsorptionFactor(hoursFromDose, substance.route);
+                        
+                        // Calculate decay from the absorbed amount
+                        const decayFactor = Math.pow(0.5, hoursFromDose / substance.halfLife);
+                        
+                        // Combine absorption and decay
+                        const remainingFromThisDose = substance.dose * absorptionFactor * decayFactor;
+                        levelAtTime += remainingFromThisDose;
+                    }
+                });
+                
+                if (levelAtTime > peakLevel) {
+                    peakLevel = levelAtTime;
+                }
+            }
+            
+            // Update tiles
+            document.getElementById('current-level').textContent = currentTotal.toFixed(1);
+            document.getElementById('current-sublabel').textContent = currentTotal > 0 ? 'mg in system' : 'no active doses';
+            
+            document.getElementById('daily-total').textContent = dailyTotal.toFixed(0);
+            document.getElementById('daily-sublabel').textContent = dailyTotal > 0 ? 'mg consumed today' : 'none today';
+            
+            document.getElementById('time-to-90').textContent = timeTo90Percent;
+            document.getElementById('decay-sublabel').textContent = decaySublabel;
+            
+            document.getElementById('peak-level').textContent = peakLevel.toFixed(1);
+            document.getElementById('peak-sublabel').textContent = peakLevel > 0 ? 'mg peak (today)' : 'no peak today';
+        }
+        
+        /**
+         * Navigate timeline to different time periods (day-based)
+         */
+        function navigateTimeline(period) {
+            const now = new Date();
+            let centerTime, timeSpan;
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+            
+            switch(period) {
+                case 'past24h':
+                    centerTime = now.getTime() - 12 * 60 * 60 * 1000; // 12 hours ago
+                    timeSpan = 24 * 60 * 60 * 1000; // 1 day span
+                    break;
+                case 'past12h':
+                    centerTime = now.getTime() - 6 * 60 * 60 * 1000; // 6 hours ago
+                    timeSpan = 12 * 60 * 60 * 1000; // 12 hour span
+                    break;
+                case 'now':
+                default:
+                    centerTime = now.getTime();
+                    timeSpan = 24 * 60 * 60 * 1000; // 1 day span
+                    period = 'now';
+                    break;
+                case 'next12h':
+                    centerTime = now.getTime() + 6 * 60 * 60 * 1000; // 6 hours ahead
+                    timeSpan = 12 * 60 * 60 * 1000; // 12 hour span
+                    break;
+                case 'next24h':
+                    centerTime = now.getTime() + 12 * 60 * 60 * 1000; // 12 hours ahead
+                    timeSpan = 24 * 60 * 60 * 1000; // 1 day span
+                    break;
+            }
+            
+            // Apply zoom (zoom affects the time span)
+            timeSpan = timeSpan / timelineZoom;
+            
+            // Set chart bounds
+            const startTime = centerTime - timeSpan / 2;
+            const endTime = centerTime + timeSpan / 2;
+            
+            decayChart.options.scales.x.min = startTime;
+            decayChart.options.scales.x.max = endTime;
+            decayChart.update('none'); // Update without animation for smoother navigation
+            
+            // Mark active button
+            event.target.classList.add('active');
+            timelineCenter = period;
+        }
+        
+        /**
+         * Zoom timeline in or out
+         */
+        function zoomTimeline(direction) {
+            if (direction === 'in') {
+                timelineZoom = Math.min(timelineZoom * 1.5, 4.0);
+            } else {
+                timelineZoom = Math.max(timelineZoom / 1.5, 0.25);
+            }
+            
+            // Update zoom level display
+            let zoomText = 'Normal';
+            if (timelineZoom > 1.5) {
+                zoomText = 'Zoomed In';
+            } else if (timelineZoom < 0.7) {
+                zoomText = 'Zoomed Out';
+            }
+            document.getElementById('zoom-level').textContent = zoomText;
+            
+            // Re-apply current navigation with new zoom
+            navigateTimeline(timelineCenter);
+        }
+        
+        /**
+         * Enhanced timeline bounds with navigation support
+         */
+        function getCustomTimelineBounds() {
+            // If we have custom bounds from navigation, use those
+            if (decayChart.options.scales.x.min && decayChart.options.scales.x.max) {
+                return {
+                    start: decayChart.options.scales.x.min,
+                    end: decayChart.options.scales.x.max
+                };
+            }
+            
+            // Otherwise use default bounds
+            return getTimelineBounds();
+        }
+
+        /**
+         * Update the chart with simplified single THC line
+         */
+        function updateChart() {
+            // Show dashboard and navigation when we have substances
+            const dashboardDiv = document.getElementById('dashboard');
+            const timelineNavDiv = document.getElementById('timeline-nav');
+            
+            if (substances.length === 0) {
+                decayChart.data.datasets = [];
+                decayChart.options.scales.x.min = undefined;
+                decayChart.options.scales.x.max = undefined;
+                decayChart.update();
+                dashboardDiv.style.display = 'none';
+                timelineNavDiv.style.display = 'none';
+                return;
+            }
+            
+            dashboardDiv.style.display = 'grid';
+            timelineNavDiv.style.display = 'flex';
+            
+            // Update dashboard first
+            updateDashboard();
+            
+            const datasets = [];
+            let allMilestones = [];
+            const now = new Date();
+            const timelineBounds = getCustomTimelineBounds();
+
+            // Since this is THC-only, we just need one combined line
+            const groupedSubstances = groupSubstancesByName();
+            
+            // For THC plotter, there will only be one substance group (THC)
+            Object.values(groupedSubstances).forEach(substanceGroup => {
+                // Calculate stacked decay curve (combines all THC doses)
+                const stackedDecayData = calculateStackedDecayData(substanceGroup);
+                
+                // Determine if we have multiple doses
+                const isStacked = substanceGroup.doses.length > 1;
+                const totalDoses = substanceGroup.doses.reduce((sum, dose) => sum + dose.dose, 0);
+                const labelSuffix = isStacked ? ` (${substanceGroup.doses.length} doses, ${totalDoses.toFixed(1)}mg total)` : ` (${substanceGroup.doses[0].dose.toFixed(1)}mg)`;
+                
+                // Main THC level line - single clean line
+                datasets.push({
+                    label: `THC Level${labelSuffix}`,
+                    data: stackedDecayData,
+                    borderColor: '#4CAF50', // Green for THC
+                    backgroundColor: '#4CAF5020',
+                    borderWidth: 3,
+                    fill: false,
+                    tension: 0.1,
+                    pointRadius: 0,
+                    pointHoverRadius: 5,
+                    stepped: false,
+                    spanGaps: true
+                });
+
+                // Calculate and add milestones for this substance group
+                const milestones = calculateStackedMilestones(substanceGroup);
+                allMilestones = allMilestones.concat(milestones);
+                
+                // Add dose points (when doses were taken)
+                const dosePoints = milestones.filter(m => m.isDosePoint);
+                if (dosePoints.length > 0) {
+                    datasets.push({
+                        label: 'Doses',
+                        data: dosePoints.map(m => ({x: m.x, y: m.y, percentage: m.percentage})),
+                        borderColor: '#FF9800', // Orange for dose points
+                        backgroundColor: '#FF9800',
+                        pointBackgroundColor: '#FF9800',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 8,
+                        pointHoverRadius: 10,
+                        showLine: false,
+                        pointStyle: 'circle'
+                    });
+                }
+                
+                // Current level point
+                const currentPoints = milestones.filter(m => m.isCurrentPoint);
+                if (currentPoints.length > 0) {
+                    datasets.push({
+                        label: 'Current Level',
+                        data: currentPoints.map(m => ({x: m.x, y: m.y, percentage: m.percentage})),
+                        borderColor: '#F44336', // Red for current level
+                        backgroundColor: '#F44336',
+                        pointBackgroundColor: '#F44336',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 3,
+                        pointRadius: 8,
+                        pointHoverRadius: 10,
+                        showLine: false,
+                        pointStyle: 'triangle'
+                    });
+                }
+            });
+            
+            // Add "now" line
+            const maxY = Math.max(
+                ...substances.map(s => s.dose).concat([10]) // Ensure minimum height
+            );
+            const nowLine = {
+                label: 'Now',
+                data: [{x: now.getTime(), y: 0}, {x: now.getTime(), y: maxY * 1.1}],
+                borderColor: 'rgba(255, 0, 0, 0.5)',
+                backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                borderWidth: 2,
+                borderDash: [3, 3],
+                pointRadius: 0,
+                fill: false,
+                tension: 0
+            };
+            datasets.push(nowLine);
+
+            // Update chart with timeline bounds
+            decayChart.data.datasets = datasets;
+            decayChart.options.scales.x.min = timelineBounds.start;
+            decayChart.options.scales.x.max = timelineBounds.end;
+            decayChart.update();
+
+            // Update milestones display
+            updateMilestonesDisplay(allMilestones);
+        }
+
+        /**
+         * Update milestones display (with stacking info)
+         */
+        function updateMilestonesDisplay(allMilestones) {
+            const milestonesDiv = document.getElementById('milestones');
+            const contentDiv = document.getElementById('milestone-content');
+            
+            if (allMilestones.length === 0) {
+                milestonesDiv.style.display = 'none';
+                return;
+            }
+            
+            milestonesDiv.style.display = 'block';
+            
+            // Group milestones by substance
+            const grouped = {};
+            allMilestones.forEach(milestone => {
+                if (!grouped[milestone.substance]) {
+                    grouped[milestone.substance] = [];
+                }
+                grouped[milestone.substance].push(milestone);
+            });
+            
+            let content = '';
+            Object.keys(grouped).forEach(substanceName => {
+                const substanceGroup = groupSubstancesByName()[substanceName.toLowerCase()];
+                const isStacked = substanceGroup && substanceGroup.doses.length > 1;
+                
+                content += `<div style="margin-bottom: 15px;">`;
+                
+                if (isStacked) {
+                    content += `<div style="font-weight: bold; color: #333; margin-bottom: 5px;">${substanceName} (${substanceGroup.doses.length} doses stacked):</div>`;
+                } else {
+                    content += `<div style="font-weight: bold; color: #333; margin-bottom: 5px;">${substanceName}:</div>`;
+                }
+                
+                grouped[substanceName].forEach(milestone => {
+                    let label = '';
+                    if (milestone.isDosePoint) {
+                        label = milestone.doseIndex !== undefined ? `Dose #${milestone.doseIndex + 1}` : 'Dose';
+                    } else if (milestone.isCurrentPoint && milestone.isStacked) {
+                        label = 'Current Total';
+                    } else if (milestone.isCurrentPoint) {
+                        label = 'Current';
+                    } else {
+                        label = `${milestone.percentage}%`;
+                    }
+                    
+                    content += `<div class="milestone-item">
+                        <strong>${label}</strong> at ${formatTime(milestone.actualTime)}: 
+                        <strong>${milestone.y.toFixed(2)} mg</strong>`;
+                    
+                    if (milestone.isCurrentPoint && milestone.isStacked) {
+                        content += ` <em>(${milestone.percentage.toFixed(1)}% of total doses)</em>`;
+                    }
+                    
+                    content += `</div>`;
+                });
+                content += `</div>`;
+            });
+            
+            contentDiv.innerHTML = content;
+        }
+
+        /**
+         * Get current time in HH:MM format
+         */
+        function getCurrentTime() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        /**
+         * Save current day's data to localStorage
+         */
+        function saveDayData() {
+            if (substances.length === 0) {
+                alert('No substances to save. Add some doses first.');
+                return;
+            }
+            
+            const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+            const dayData = {
+                date: today,
+                substances: substances.map(s => ({
+                    name: s.name,
+                    dose: s.dose,
+                    doseTime: s.doseTime,
+                    halfLife: s.halfLife,
+                    timestamp: Date.now()
+                })),
+                profile: {
+                    age: document.getElementById('age').value,
+                    weight: document.getElementById('weight').value,
+                    sex: document.getElementById('sex').value,
+                    smoking: document.getElementById('smoking').value,
+                    alcohol: document.getElementById('alcohol').value,
+                    exercise: document.getElementById('exercise').value
+                }
+            };
+            
+            // Get existing saved data
+            const savedData = JSON.parse(localStorage.getItem('substanceTracking') || '{}');
+            
+            // Add today's data
+            savedData[today] = dayData;
+            
+            // Keep only last 90 days
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - 90);
+            const cutoffString = cutoffDate.toISOString().split('T')[0];
+            
+            Object.keys(savedData).forEach(date => {
+                if (date < cutoffString) {
+                    delete savedData[date];
+                }
+            });
+            
+            localStorage.setItem('substanceTracking', JSON.stringify(savedData));
+            
+            alert(`✅ Saved ${substances.length} substances for ${today}`);
+        }
+        
+        /**
+         * Show trends analysis
+         */
+        function showTrends() {
+            const savedData = JSON.parse(localStorage.getItem('substanceTracking') || '{}');
+            const dates = Object.keys(savedData).sort();
+            
+            if (dates.length === 0) {
+                alert('No saved data found. Save some days first to see trends.');
+                return;
+            }
+            
+            document.getElementById('trends-section').style.display = 'block';
+            
+            let trendsHtml = `
+                <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <strong>📈 Overview:</strong> ${dates.length} days tracked (${dates[0]} to ${dates[dates.length-1]})
+                </div>
+            `;
+            
+            // Calculate substance frequency and totals
+            const substanceStats = {};
+            const dailyTotals = {};
+            
+            dates.forEach(date => {
+                const dayData = savedData[date];
+                dailyTotals[date] = {};
+                
+                dayData.substances.forEach(substance => {
+                    const name = substance.name.toLowerCase();
+                    
+                    if (!substanceStats[name]) {
+                        substanceStats[name] = {
+                            name: substance.name,
+                            totalDoses: 0,
+                            totalAmount: 0,
+                            days: 0,
+                            avgDoseSize: 0
+                        };
+                    }
+                    
+                    substanceStats[name].totalDoses++;
+                    substanceStats[name].totalAmount += substance.dose;
+                    
+                    if (!dailyTotals[date][name]) {
+                        dailyTotals[date][name] = 0;
+                        substanceStats[name].days++;
+                    }
+                    dailyTotals[date][name] += substance.dose;
+                });
+            });
+            
+            // Calculate averages
+            Object.keys(substanceStats).forEach(key => {
+                const stats = substanceStats[key];
+                stats.avgDoseSize = stats.totalAmount / stats.totalDoses;
+                stats.avgDailyAmount = stats.totalAmount / stats.days;
+                stats.frequency = (stats.days / dates.length) * 100;
+            });
+            
+            // Sort by frequency
+            const sortedStats = Object.values(substanceStats).sort((a, b) => b.frequency - a.frequency);
+            
+            trendsHtml += `<h4>🏆 Substance Summary</h4><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 30px;">`;
+            
+            sortedStats.forEach(stats => {
+                trendsHtml += `
+                    <div style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #4CAF50; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                        <div style="font-weight: bold; font-size: 16px; margin-bottom: 8px;">${stats.name}</div>
+                        <div style="font-size: 14px; color: #666; line-height: 1.4;">
+                            📊 Used: ${stats.days}/${dates.length} days (${stats.frequency.toFixed(1)}%)<br>
+                            💊 Total doses: ${stats.totalDoses}<br>
+                            📈 Avg dose: ${stats.avgDoseSize.toFixed(1)}mg<br>
+                            📅 Avg daily: ${stats.avgDailyAmount.toFixed(1)}mg
+                        </div>
+                    </div>
+                `;
+            });
+            
+            trendsHtml += `</div>`;
+            
+            // Recent activity
+            trendsHtml += `<h4>📅 Recent Activity (Last 7 Days)</h4>`;
+            const recentDates = dates.slice(-7);
+            
+            trendsHtml += `<div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">`;
+            recentDates.forEach(date => {
+                const dayData = savedData[date];
+                const dateObj = new Date(date + 'T00:00:00');
+                const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                
+                trendsHtml += `<div style="margin-bottom: 10px; padding: 8px; background: #f5f5f5; border-radius: 4px;">`;
+                trendsHtml += `<strong>${dayName}</strong>: `;
+                
+                const substances = {};
+                dayData.substances.forEach(s => {
+                    const name = s.name;
+                    if (!substances[name]) substances[name] = 0;
+                    substances[name] += s.dose;
+                });
+                
+                const substanceList = Object.entries(substances).map(([name, total]) => `${name} ${total}mg`).join(', ');
+                trendsHtml += substanceList || 'No substances';
+                trendsHtml += `</div>`;
+            });
+            trendsHtml += `</div>`;
+            
+            // Patterns & insights
+            trendsHtml += `<h4>🔍 Insights</h4>`;
+            trendsHtml += `<div style="background: #e8f4f8; padding: 15px; border-radius: 8px; border-left: 4px solid #2196F3;">`;
+            
+            const insights = [];
+            
+            // Most used substance
+            if (sortedStats.length > 0) {
+                insights.push(`• Most used: <strong>${sortedStats[0].name}</strong> (${sortedStats[0].frequency.toFixed(1)}% of days)`);
+            }
+            
+            // Average substances per day
+            const avgSubstancesPerDay = dates.reduce((sum, date) => sum + savedData[date].substances.length, 0) / dates.length;
+            insights.push(`• Average: <strong>${avgSubstancesPerDay.toFixed(1)} doses per day</strong>`);
+            
+            // Tracking streak
+            insights.push(`• Tracking streak: <strong>${dates.length} days</strong>`);
+            
+            // Weekend vs weekday (if enough data)
+            if (dates.length >= 7) {
+                let weekdayTotal = 0, weekendTotal = 0, weekdayDays = 0, weekendDays = 0;
+                
+                dates.forEach(date => {
+                    const dayOfWeek = new Date(date + 'T00:00:00').getDay();
+                    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                    const dayTotal = savedData[date].substances.length;
+                    
+                    if (isWeekend) {
+                        weekendTotal += dayTotal;
+                        weekendDays++;
+                    } else {
+                        weekdayTotal += dayTotal;
+                        weekdayDays++;
+                    }
+                });
+                
+                if (weekendDays > 0 && weekdayDays > 0) {
+                    const weekdayAvg = weekdayTotal / weekdayDays;
+                    const weekendAvg = weekendTotal / weekendDays;
+                    const difference = Math.abs(weekendAvg - weekdayAvg);
+                    
+                    if (difference > 0.5) {
+                        const higher = weekendAvg > weekdayAvg ? 'weekends' : 'weekdays';
+                        insights.push(`• Usage pattern: <strong>${difference.toFixed(1)} more doses on ${higher}</strong>`);
+                    }
+                }
+            }
+            
+            trendsHtml += insights.join('<br>');
+            trendsHtml += `</div>`;
+            
+            document.getElementById('trends-content').innerHTML = trendsHtml;
+        }
+        
+        /**
+         * Hide trends display
+         */
+        function hideTrends() {
+            document.getElementById('trends-section').style.display = 'none';
+        }
+        
+        /**
+         * Show methodology page
+         */
+        function showMethodology() {
+            document.getElementById('methodology-section').style.display = 'block';
+            
+            const methodologyHtml = `
+                <div style="max-width: 1000px; margin: 0 auto; line-height: 1.6;">
+                    
+                    <!-- Overview -->
+                    <div style="background: #e8f4f8; padding: 20px; border-radius: 8px; margin-bottom: 30px; border-left: 4px solid #2196F3;">
+                        <h4 style="margin-top: 0; color: #1976D2;">🎯 Overview</h4>
+                        <p>This tool uses <strong>first-order elimination kinetics</strong> to model substance decay in your body. The core principle is that substances are eliminated at a rate proportional to their current concentration, following the formula:</p>
+                        <div style="background: white; padding: 15px; border-radius: 4px; margin: 10px 0; font-family: monospace; text-align: center;">
+                            <strong>C(t) = C₀ × 0.5^(t / t½)</strong>
+                        </div>
+                        <p style="font-size: 14px; color: #666;">Where C(t) = concentration at time t, C₀ = initial dose, t = time elapsed, t½ = half-life</p>
+                    </div>
+                    
+                    <!-- Base Half-Lives -->
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #ddd;">
+                        <h4 style="color: #333;">📊 Base Half-Lives (Population Averages)</h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div style="background: #f9f9f9; padding: 12px; border-radius: 4px;">
+                                <strong>Caffeine:</strong> 5 hours<br>
+                                <small style="color: #666;">Range: 3-7h in healthy adults</small>
+                            </div>
+                            <div style="background: #f9f9f9; padding: 12px; border-radius: 4px;">
+                                <strong>Nicotine:</strong> 2 hours<br>
+                                <small style="color: #666;">Range: 1-3h, highly variable</small>
+                            </div>
+                            <div style="background: #f9f9f9; padding: 12px; border-radius: 4px;">
+                                <strong>THC:</strong> 24 hours<br>
+                                <small style="color: #666;">Range: 20-30h, fat-soluble</small>
+                            </div>
+                            <div style="background: #f9f9f9; padding: 12px; border-radius: 4px;">
+                                <strong>Adderall:</strong> 12 hours<br>
+                                <small style="color: #666;">Range: 9-14h, pH dependent</small>
+                            </div>
+                        </div>
+                        <p style="font-size: 14px; color: #666; margin-top: 15px;">
+                            <strong>Sources:</strong> Clinical pharmacology literature, FDA drug labels, and peer-reviewed studies.
+                        </p>
+                    </div>
+                    
+                    <!-- Route Adjustments -->
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #ddd;">
+                        <h4 style="color: #333;">🚀 Route of Administration Adjustments</h4>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <h5 style="color: #FF6384; margin-bottom: 10px;">😬 Nicotine Routes</h5>
+                            <ul style="margin: 0; padding-left: 20px;">
+                                <li><strong>Vape (puffs):</strong>
+                                    <ul style="margin: 5px 0; padding-left: 20px;">
+                                        <li>Conversion: 0.04 mg/puff (16mL pod / 20,000 puffs)</li>
+                                        <li>Half-life: 1.2x faster (inhaled absorption = rapid clearance)</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Nicotine Pouches (3mg, 6mg, 8mg):</strong>
+                                    <ul style="margin: 5px 0; padding-left: 20px;">
+                                        <li>Conversion: Direct mg per pouch</li>
+                                        <li>Half-life: 0.8x slower (oral/buccal absorption)</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h5 style="color: #4BC0C0; margin-bottom: 10px;">🍃 THC Routes</h5>
+                            <ul style="margin: 0; padding-left: 20px;">
+                                <li><strong>Edible:</strong> 3.0x longer half-life (~72h vs 24h)
+                                    <br><small style="color: #666;">First-pass metabolism creates 11-hydroxy-THC (more potent, longer-lasting)</small></li>
+                                <li><strong>Flower (smoked):</strong> Baseline half-life (24h)</li>
+                                <li><strong>Vape Pen:</strong> 0.9x slightly faster (cleaner vaporization)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Personal Metabolism -->
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #ddd;">
+                        <h4 style="color: #333;">👤 Personal Metabolism Adjustments</h4>
+                        
+                        <p>Your half-life is calculated as: <strong>Base Half-Life × Route Adjustment ÷ Metabolism Multiplier</strong></p>
+                        
+                        <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin: 10px 0;">
+                            <strong>Metabolism Multiplier = Age Factor × Weight Factor × Sex Factor × Lifestyle Factors</strong>
+                        </div>
+                        
+                        <h5 style="color: #9C27B0;">🎂 Age Factor</h5>
+                        <ul>
+                            <li>Base: 1.0 (age 30 and under)</li>
+                            <li>After 30: Decreases by 1% per year</li>
+                            <li>Example: Age 35 = 0.95x multiplier (5% slower metabolism)</li>
+                        </ul>
+                        
+                        <h5 style="color: #9C27B0;">⚖️ Weight Factor</h5>
+                        <ul>
+                            <li>Formula: (170 lbs / your weight)^0.25</li>
+                            <li>Lower weight = faster clearance per kg body mass</li>
+                            <li>Example: 155 lbs = 1.02x faster than average</li>
+                        </ul>
+                        
+                        <h5 style="color: #9C27B0;">♀️♂️ Sex Factors (Substance-Specific)</h5>
+                        <ul>
+                            <li><strong>Caffeine:</strong> Females 1.15x faster (hormone effects)</li>
+                            <li><strong>Alcohol:</strong> Females 0.85x slower (enzyme differences)</li>
+                        </ul>
+                        
+                        <h5 style="color: #9C27B0;">😬 Nicotine Use (CYP1A2 Enzyme Induction)</h5>
+                        <ul>
+                            <li><strong>Light:</strong> Caffeine 1.2x faster</li>
+                            <li><strong>Moderate:</strong> Caffeine 1.3x, Nicotine 1.15x faster</li>
+                            <li><strong>Heavy:</strong> Caffeine 1.4x, Nicotine 1.25x faster</li>
+                            <li><strong>Adderall:</strong> All levels 1.1x faster</li>
+                        </ul>
+                        
+                        <h5 style="color: #9C27B0;">🍷 Alcohol History</h5>
+                        <ul>
+                            <li><strong>Sober/None:</strong> 1.1x faster (recovered liver enzyme capacity)</li>
+                        </ul>
+                        
+                        <h5 style="color: #9C27B0;">🏃 Exercise Level</h5>
+                        <ul>
+                            <li><strong>Light:</strong> 1.05x faster</li>
+                            <li><strong>Moderate:</strong> 1.1x faster</li>
+                            <li><strong>High:</strong> 1.15x faster</li>
+                            <li><em>Increases liver blood flow and enzyme activity</em></li>
+                        </ul>
+                        
+                        <h5 style="color: #9C27B0;">🧬 Substance-Specific Adjustments</h5>
+                        <ul>
+                            <li><strong>THC:</strong> Additional weight factor (fat solubility)</li>
+                            <li><strong>Adderall:</strong> Nicotine use increases metabolism</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Stacking Calculations -->
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #ddd;">
+                        <h4 style="color: #333;">🔄 Substance Stacking (Multiple Doses)</h4>
+                        
+                        <p>When you take multiple doses of the same substance, they combine additively:</p>
+                        
+                        <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin: 10px 0;">
+                            <strong>Total Level(t) = Σ [Doseᵢ × 0.5^((t - tᵢ) / t½ᵢ)]</strong>
+                        </div>
+                        
+                        <p><strong>Example:</strong> 100mg THC at noon + 100mg THC at 3pm</p>
+                        <ul>
+                            <li><strong>At 3:00 PM:</strong>
+                                <ul>
+                                    <li>Dose 1 remaining: 100mg × 0.5^(3h / 19h) ≈ 89.3mg</li>
+                                    <li>Dose 2 added: 100mg</li>
+                                    <li><strong>Total level: ~189mg</strong></li>
+                                </ul>
+                            </li>
+                            <li><strong>At 6:00 PM:</strong>
+                                <ul>
+                                    <li>Dose 1 remaining: 100mg × 0.5^(6h / 19h) ≈ 79.8mg</li>
+                                    <li>Dose 2 remaining: 100mg × 0.5^(3h / 19h) ≈ 89.3mg</li>
+                                    <li><strong>Total level: ~169mg</strong></li>
+                                </ul>
+                            </li>
+                        </ul>
+                        
+                        <p style="font-size: 14px; color: #666;">
+                            <strong>Note:</strong> Each dose decays independently based on its own timestamp and half-life. The chart shows the sum of all active doses.
+                        </p>
+                    </div>
+                    
+                    <!-- Timeline Generation -->
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #ddd;">
+                        <h4 style="color: #333;">🕰️ Timeline Generation</h4>
+                        
+                        <ul>
+                            <li><strong>Time Range:</strong> 12 hours before now → 12+ hours into future</li>
+                            <li><strong>Data Points:</strong> 300 points per curve (smooth visualization)</li>
+                            <li><strong>Auto-Scaling:</strong> Extends to show 5 half-lives minimum</li>
+                            <li><strong>Current Time:</strong> Red vertical line marks "now"</li>
+                            <li><strong>Milestone Points:</strong> Dose times, current levels, 50%/25%/12.5% markers</li>
+                        </ul>
+                        
+                        <p><strong>Visual Elements:</strong></p>
+                        <ul>
+                            <li><strong>Solid lines:</strong> Past/current actual levels</li>
+                            <li><strong>Dashed lines:</strong> Future predictions</li>
+                            <li><strong>Large circles:</strong> Dose points (cumulative for stacked)</li>
+                            <li><strong>Red triangles:</strong> Current total levels</li>
+                            <li><strong>Small circles:</strong> Future half-life milestones</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Limitations -->
+                    <div style="background: #fff3cd; padding: 20px; border-radius: 8px; margin-bottom: 30px; border-left: 4px solid #ffc107;">
+                        <h4 style="color: #856404; margin-top: 0;">⚠️ Limitations & Disclaimers</h4>
+                        
+                        <ul style="color: #856404;">
+                            <li><strong>Individual Variation:</strong> Actual half-lives can vary 2-3x between individuals</li>
+                            <li><strong>Linear Model:</strong> Assumes first-order kinetics (may not apply at very high doses)</li>
+                            <li><strong>No Drug Interactions:</strong> Doesn't account for interactions between substances</li>
+                            <li><strong>No Tolerance:</strong> Doesn't model tolerance or sensitization effects</li>
+                            <li><strong>Active Metabolites:</strong> Some substances have active metabolites (partially accounted for in routes)</li>
+                            <li><strong>Genetic Factors:</strong> CYP enzyme polymorphisms not included</li>
+                        </ul>
+                        
+                        <p style="color: #856404; font-weight: bold;">This is a mathematical model for educational/tracking purposes only. Not medical advice.</p>
+                    </div>
+                    
+                    <!-- Data Sources -->
+                    <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid #ddd;">
+                        <h4 style="color: #333;">📚 Data Sources & References</h4>
+                        
+                        <ul style="font-size: 14px; line-height: 1.8;">
+                            <li><strong>Pharmacokinetics:</strong> Goodman & Gilman's Pharmacological Basis of Therapeutics</li>
+                            <li><strong>Half-life data:</strong> FDA Orange Book, drug labels, clinical studies</li>
+                            <li><strong>Metabolism factors:</strong> CYP enzyme research, population pharmacokinetics studies</li>
+                            <li><strong>Route adjustments:</strong> Bioavailability and pharmacokinetic studies by route</li>
+                            <li><strong>Personal factors:</strong> Age, weight, sex effects from clinical pharmacology research</li>
+                        </ul>
+                        
+                        <p style="font-size: 13px; color: #666; margin-top: 15px;">
+                            Model developed for educational purposes. Individual responses may vary significantly from these population-based estimates.
+                        </p>
+                    </div>
+                    
+                </div>
+            `;
+            
+            document.getElementById('methodology-content').innerHTML = methodologyHtml;
+        }
+        
+        /**
+         * Hide methodology display
+         */
+        function hideMethodology() {
+            document.getElementById('methodology-section').style.display = 'none';
+        }
+        
+        /**
+         * Export current substances to CSV format
+         */
+        function exportToCSV() {
+            if (substances.length === 0) {
+                alert('No substances to export. Add some doses first.');
+                return;
+            }
+            
+            const csvData = [];
+            
+            // Add header row
+            csvData.push(['Date', 'Time', 'Substance', 'Dose_mg', 'Route', 'Half_Life_hours', 'Notes']);
+            
+            // Add substance rows
+            substances.forEach(substance => {
+                const doseTime = timeToDate(substance.doseTime);
+                const date = doseTime.toISOString().split('T')[0]; // YYYY-MM-DD
+                const time = substance.doseTime; // HH:MM
+                
+                let notes = '';
+                if (substance.inputAmount && substance.inputAmount !== substance.dose && substance.routeDisplay) {
+                    if (substance.route && substance.route.includes('puffs')) {
+                        notes = `${substance.inputAmount} puffs`;
+                    } else if (substance.route && substance.route.includes('pouch')) {
+                        notes = `${substance.inputAmount} pouches`;
+                    } else if (substance.route && substance.route.includes('coffee_cups')) {
+                        notes = `${substance.inputAmount} cups`;
+                    }
+                }
+                
+                csvData.push([
+                    date,
+                    time,
+                    substance.name,
+                    substance.dose.toFixed(1),
+                    substance.routeDisplay || 'Direct',
+                    substance.halfLife.toFixed(1),
+                    notes
+                ]);
+            });
+            
+            // Convert to CSV string
+            const csvString = csvData.map(row => 
+                row.map(cell => {
+                    // Escape quotes and wrap in quotes if contains comma
+                    const cellStr = String(cell);
+                    if (cellStr.includes(',') || cellStr.includes('"') || cellStr.includes('\n')) {
+                        return '"' + cellStr.replace(/"/g, '""') + '"';
+                    }
+                    return cellStr;
+                }).join(',')
+            ).join('\n');
+            
+            // Download CSV file
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `substance_tracking_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert(`✅ Exported ${substances.length} substances to CSV file`);
+        }
+        
+        /**
+         * Import substances from CSV file
+         */
+        function importFromCSV() {
+            const fileInput = document.getElementById('csv-file-input');
+            fileInput.click();
+        }
+        
+        /**
+         * Process CSV file upload
+         */
+        function processCsvFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csvData = e.target.result;
+                    const rows = csvData.split('\n').filter(row => row.trim());
+                    
+                    if (rows.length < 2) {
+                        alert('CSV file must have at least a header row and one data row.');
+                        return;
+                    }
+                    
+                    // Parse header to find column indices
+                    const header = rows[0].toLowerCase();
+                    const hasTime = header.includes('time');
+                    const hasSubstance = header.includes('substance');
+                    const hasDose = header.includes('dose');
+                    
+                    if (!hasTime || !hasSubstance || !hasDose) {
+                        alert('CSV must contain columns for Time, Substance, and Dose. Check the Notion Setup guide for the correct format.');
+                        return;
+                    }
+                    
+                    let importedCount = 0;
+                    const today = new Date().toISOString().split('T')[0];
+                    
+                    // Process data rows (skip header)
+                    for (let i = 1; i < rows.length; i++) {
+                        const row = rows[i];
+                        if (!row.trim()) continue;
+                        
+                        // Simple CSV parsing (handles basic cases)
+                        const cells = [];
+                        let current = '';
+                        let inQuotes = false;
+                        
+                        for (let char of row) {
+                            if (char === '"') {
+                                inQuotes = !inQuotes;
+                            } else if (char === ',' && !inQuotes) {
+                                cells.push(current.trim());
+                                current = '';
+                            } else {
+                                current += char;
+                            }
+                        }
+                        cells.push(current.trim());
+                        
+                        // Extract data (assuming order: Date, Time, Substance, Dose, Route, Half_Life, Notes)
+                        if (cells.length >= 4) {
+                            const time = cells[1] || getCurrentTime();
+                            const substanceName = cells[2];
+                            const dose = parseFloat(cells[3]);
+                            const route = cells[4] || 'Direct';
+                            const halfLife = parseFloat(cells[5]) || getDefaultHalfLife(substanceName);
+                            
+                            if (substanceName && !isNaN(dose) && dose > 0 && !isNaN(halfLife) && halfLife > 0) {
+                                // Create substance object
+                                const substance = {
+                                    id: Date.now().toString() + '_' + i,
+                                    name: substanceName,
+                                    doseTime: time,
+                                    dose: dose,
+                                    halfLife: halfLife,
+                                    color: getNextColor(),
+                                    route: 'direct_mg',
+                                    routeDisplay: route === 'Direct' ? '' : route,
+                                    inputAmount: dose
+                                };
+                                
+                                substances.push(substance);
+                                importedCount++;
+                            }
+                        }
+                    }
+                    
+                    if (importedCount > 0) {
+                        updateSubstancesList();
+                        updateChart();
+                        alert(`✅ Successfully imported ${importedCount} substances from CSV`);
+                    } else {
+                        alert('⚠️ No valid substance entries found in CSV. Check the format and try again.');
+                    }
+                    
+                } catch (error) {
+                    alert('❌ Error reading CSV file: ' + error.message);
+                }
+                
+                // Reset file input
+                event.target.value = '';
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        /**
+         * Get default half-life for a substance name
+         */
+        function getDefaultHalfLife(substanceName) {
+            const defaults = {
+                'caffeine': 5,
+                'nicotine': 2,
+                'thc': 24,
+                'adderall': 12,
+                'prozac': 96,
+                'seroquel': 7,
+                'lithium': 18,
+                'buspar': 3
+            };
+            
+            const name = substanceName.toLowerCase();
+            return defaults[name] || 5; // Default to 5 hours if unknown
+        }
+        
+        /**
+         * Show Notion integration guide
+         */
+        function showNotionGuide() {
+            document.getElementById('notion-guide-section').style.display = 'block';
+            
+            const guideHtml = `
+                <div style="max-width: 1000px; margin: 0 auto; line-height: 1.6;">
+                    
+                    <!-- NEW: Notion API Method -->
+                    <div style="background: #e8f5e8; padding: 20px; border-radius: 8px; margin-bottom: 30px; border-left: 4px solid #4CAF50;">
+                        <h4 style="margin-top: 0; color: #2e7d32;">🚀 Method 1: Live Notion API Integration (NEW!)</h4>
+                        <p>Connect your app directly to your Notion database for real-time sync:</p>
+                        
+                        <div style="background: white; padding: 15px; border-radius: 4px; margin: 15px 0; border: 1px solid #ddd;">
+                            <strong>Step 1: Create a Notion Integration</strong>
+                            <ol style="margin: 10px 0; padding-left: 20px;">
+                                <li>Go to <a href="https://www.notion.so/my-integrations" target="_blank">https://www.notion.so/my-integrations</a></li>
+                                <li>Click "+ New integration"</li>
+                                <li>Name it "THC Decay Plotter" and select your workspace</li>
+                                <li>Copy the Integration Token (starts with "secret_")</li>
+                            </ol>
+                        </div>
+                        
+                        <div style="background: white; padding: 15px; border-radius: 4px; margin: 15px 0; border: 1px solid #ddd;">
+                            <strong>Step 2: Create Your Database</strong>
+                            <p>Create a Notion database with these exact column names:</p>
+                            <ul style="margin: 10px 0; padding-left: 20px;">
+                                <li><strong>Date</strong> (Date property)</li>
+                                <li><strong>Time</strong> (Text property)</li>
+                                <li><strong>Substance</strong> (Select property, add "THC" option)</li>
+                                <li><strong>Amount</strong> (Number property)</li>
+                                <li><strong>Route</strong> (Select property, add "Flower", "Edible", "Vape" options)</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="background: white; padding: 15px; border-radius: 4px; margin: 15px 0; border: 1px solid #ddd;">
+                            <strong>Step 3: Share Database with Integration</strong>
+                            <ol style="margin: 10px 0; padding-left: 20px;">
+                                <li>Open your database in Notion</li>
+                                <li>Click "Share" button (top right)</li>
+                                <li>Find your "THC Decay Plotter" integration and click "Invite"</li>
+                                <li>Copy the database ID from the URL (32-character string)</li>
+                            </ol>
+                        </div>
+                        
+                        <div style="background: white; padding: 15px; border-radius: 4px; margin: 15px 0; border: 1px solid #ddd;">
+                            <strong>Step 4: Connect the App</strong>
+                            <ol style="margin: 10px 0; padding-left: 20px;">
+                                <li>In the app above, click "📋 Notion Database Connection" to expand it</li>
+                                <li>Paste your Integration Token and Database ID</li>
+                                <li>Click "🔗 Test Connection" to verify</li>
+                                <li>Click "📥 Sync from Notion" to load your data</li>
+                            </ol>
+                        </div>
+                        
+                        <div style="background: #e8f5e8; padding: 10px; border-radius: 4px; font-size: 14px;">
+                            ✅ <strong>Benefits:</strong> Real-time sync, automatic updates, add doses in either Notion or the app
+                        </div>
+                    </div>
+                    
+                    <!-- Embedding Method -->
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 30px; border-left: 4px solid #000000;">
+                        <h4 style="margin-top: 0; color: #000;">🔗 Method 2: Embed in Notion</h4>
+                        <p>Embed your plotter directly in Notion for visual tracking:</p>
+                        
+                        <div style="background: white; padding: 15px; border-radius: 4px; margin: 15px 0; border: 1px solid #ddd;">
+                            <strong>Step 1:</strong> Save this HTML file to a web-accessible location:
+                            <ul style="margin: 10px 0; padding-left: 20px;">
+                                <li>Upload to GitHub Pages (free)</li>
+                                <li>Host on Netlify/Vercel (free)</li>
+                                <li>Or use any web hosting service</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="background: white; padding: 15px; border-radius: 4px; margin: 15px 0; border: 1px solid #ddd;">
+                            <strong>Step 2:</strong> In your Notion page:
+                            <ol style="margin: 10px 0; padding-left: 20px;">
+                                <li>Type <code>/embed</code></li>
+                                <li>Paste your hosted URL</li>
+                                <li>The plotter will appear as an interactive embed</li>
+                            </ol>
+                        </div>
+                        
+                        <div style="background: #e8f5e8; padding: 10px; border-radius: 4px; font-size: 14px;">
+                            ✅ <strong>Pros:</strong> Fully interactive, real-time visualization, all features work
+                        </div>
+                    </div>
+                    
+                    <!-- CSV Export Method -->
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #ddd;">
+                        <h4 style="color: #333;">📊 Method 3: CSV Export/Import with Notion Database</h4>
+                        
+                        <h5 style="color: #4CAF50;">Setting up your Notion Database:</h5>
+                        <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin: 10px 0;">
+                            Create a Notion database with these columns:
+                            <ul style="margin: 10px 0; padding-left: 20px;">
+                                <li><strong>Date</strong> (Date type)</li>
+                                <li><strong>Time</strong> (Text type)</li>
+                                <li><strong>Substance</strong> (Select type)</li>
+                                <li><strong>Dose_mg</strong> (Number type)</li>
+                                <li><strong>Route</strong> (Select type)</li>
+                                <li><strong>Half_Life_hours</strong> (Number type)</li>
+                                <li><strong>Notes</strong> (Text type)</li>
+                            </ul>
+                        </div>
+                        
+                        <h5 style="color: #2196F3;">Workflow:</h5>
+                        <ol style="margin: 10px 0; padding-left: 20px;">
+                            <li><strong>Export from App:</strong> Click "📤 Export CSV" to download your data</li>
+                            <li><strong>Import to Notion:</strong> Use Notion's import feature to add CSV data to your database</li>
+                            <li><strong>Import to App:</strong> Export from Notion and use "📥 Import CSV" to load data</li>
+                        </ol>
+                        
+                        <div style="background: #fff3cd; padding: 10px; border-radius: 4px; font-size: 14px; border-left: 3px solid #ffc107;">
+                            ⚠️ <strong>Note:</strong> CSV method requires manual sync, but gives you full Notion database features
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Setup -->
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #ddd;">
+                        <h4 style="color: #333;">⚡ Quick GitHub Pages Setup (Free Hosting)</h4>
+                        
+                        <ol style="margin: 10px 0; padding-left: 20px;">
+                            <li>Create a GitHub account (if you don't have one)</li>
+                            <li>Create a new repository named <code>substance-tracker</code></li>
+                            <li>Upload your HTML file and name it <code>index.html</code></li>
+                            <li>Go to Settings → Pages → Deploy from main branch</li>
+                            <li>Your URL will be: <code>https://yourusername.github.io/substance-tracker</code></li>
+                            <li>Use this URL in Notion's embed block</li>
+                        </ol>
+                        
+                        <div style="background: #e8f4f8; padding: 10px; border-radius: 4px; font-size: 14px; border-left: 3px solid #2196F3;">
+                            💡 <strong>Tip:</strong> GitHub Pages is free and perfect for personal projects like this
+                        </div>
+                    </div>
+                    
+                    <!-- CSV Format Example -->
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #ddd;">
+                        <h4 style="color: #333;">📋 CSV Format Example</h4>
+                        <p>When importing CSV data, use this format:</p>
+                        
+                        <div style="background: #f5f5f5; padding: 15px; border-radius: 4px; font-family: monospace; font-size: 13px; overflow-x: auto;">
+Date,Time,Substance,Dose_mg,Route,Half_Life_hours,Notes<br>
+2025-08-21,09:00,Caffeine,95.0,Coffee (8oz cups),4.8,1 cups<br>
+2025-08-21,14:30,Nicotine,3.0,Nicotine Pouch (6mg),1.6,1 pouches<br>
+2025-08-21,16:15,THC,10.0,Edible,72.0,
+                        </div>
+                        
+                        <p style="font-size: 14px; margin-top: 15px;">Required columns: <strong>Time, Substance, Dose_mg</strong><br>
+                        Optional columns: Date, Route, Half_Life_hours, Notes</p>
+                    </div>
+                    
+                    <!-- Tips -->
+                    <div style="background: #f0f8ff; padding: 20px; border-radius: 8px; border-left: 4px solid #2196F3;">
+                        <h4 style="margin-top: 0; color: #1976D2;">💡 Pro Tips</h4>
+                        
+                        <ul style="margin: 10px 0; padding-left: 20px;">
+                            <li><strong>Real-time tracking:</strong> Use Method 1 (embed) for live updates</li>
+                            <li><strong>Data analysis:</strong> Use Method 2 (CSV) for Notion's database features like filters, formulas, and charts</li>
+                            <li><strong>Backup strategy:</strong> Export CSV regularly to backup your data</li>
+                            <li><strong>Privacy:</strong> Host privately or use Notion's database for sensitive data</li>
+                            <li><strong>Mobile access:</strong> Both methods work on mobile devices</li>
+                        </ul>
+                    </div>
+                    
+                </div>
+            `;
+            
+            document.getElementById('notion-guide-content').innerHTML = guideHtml;
+        }
+        
+        /**
+         * Hide Notion guide display
+         */
+        function hideNotionGuide() {
+            document.getElementById('notion-guide-section').style.display = 'none';
+        }
+        
+        /**
+         * Show Notion setup guide
+         */
+        function showNotionSetupGuide() {
+            document.getElementById('notion-guide-section').style.display = 'block';
+            document.getElementById('notion-guide-section').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // =============================================================================
+        // NOTION API INTEGRATION FUNCTIONS
+        // =============================================================================
+        
+        /**
+         * Make CORS-enabled request to Notion API
+         */
+        async function notionApiRequest(endpoint, method = 'GET', body = null) {
+            const token = document.getElementById('notion-token').value;
+            if (!token) {
+                throw new Error('Please enter your Notion integration token');
+            }
+            
+            // Use a CORS proxy to access Notion API from browser
+            const corsProxy = 'https://api.codetabs.com/v1/proxy?quest=';
+            const notionUrl = `https://api.notion.com/v1/${endpoint}`;
+            
+            const response = await fetch(corsProxy + notionUrl, {
+                method: method,
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Notion-Version': '2022-06-28',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: body ? JSON.stringify(body) : null
+            });
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`Notion API error: ${response.status} ${errorText}`);
+            }
+            
+            return await response.json();
+        }
+        
+        /**
+         * Alternative CORS proxy for Notion API
+         */
+        async function notionApiRequestAlt(endpoint, method = 'GET', body = null) {
+            const token = document.getElementById('notion-token').value;
+            if (!token) {
+                throw new Error('Please enter your Notion integration token');
+            }
+            
+            // Alternative: Use allorigins.win as CORS proxy
+            const corsProxy = 'https://api.allorigins.win/raw?url=';
+            const notionUrl = `https://api.notion.com/v1/${endpoint}`;
+            
+            try {
+                const response = await fetch(corsProxy + encodeURIComponent(notionUrl), {
+                    method: 'GET', // allorigins only supports GET, so we'll need a backend for POST
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Request failed: ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                throw new Error(`CORS proxy error: ${error.message}`);
+            }
+        }
+        
+        /**
+         * Test connection to Notion database
+         */
+        async function testNotionConnection() {
+            const statusDiv = document.getElementById('notion-status');
+            const databaseId = document.getElementById('notion-database-id').value;
+            
+            if (!databaseId) {
+                showNotionStatus('Please enter your database ID', 'error');
+                return;
+            }
+            
+            showNotionStatus('Testing connection...', 'info');
+            
+            // Try different CORS proxies in order
+            const proxies = [
+                'https://api.codetabs.com/v1/proxy?quest=',
+                'https://api.allorigins.win/raw?url=',
+                'https://cors-proxy.htmldriven.com/?url='
+            ];
+            
+            for (let i = 0; i < proxies.length; i++) {
+                try {
+                    // Update the CORS proxy in the function
+                    const originalProxy = 'https://api.codetabs.com/v1/proxy?quest=';
+                    const testProxy = proxies[i];
+                    
+                    // Temporarily update proxy for this test
+                    const database = await testWithProxy(testProxy, `databases/${databaseId}`);
+                    
+                    // Validate database schema
+                    const properties = database.properties || {};
+                    const requiredColumns = ['Substance', 'Amount', 'Time'];
+                    const missingColumns = requiredColumns.filter(col => !properties[col]);
+                    
+                    if (missingColumns.length > 0) {
+                        showNotionStatus(`⚠️ Missing required columns: ${missingColumns.join(', ')}. Check setup guide.`, 'warning');
+                        return;
+                    }
+                    
+                    showNotionStatus(`✅ Connected successfully! Database: "${database.title?.[0]?.plain_text || 'Untitled'}" (using proxy ${i + 1})`, 'success');
+                    
+                    // Save connection settings
+                    localStorage.setItem('notionConfig', JSON.stringify({
+                        token: document.getElementById('notion-token').value,
+                        databaseId: databaseId,
+                        lastConnected: Date.now(),
+                        workingProxy: testProxy
+                    }));
+                    
+                    return; // Success, exit the loop
+                    
+                } catch (error) {
+                    console.warn(`Proxy ${i + 1} failed:`, error.message);
+                    if (i === proxies.length - 1) {
+                        // Last proxy failed
+                        showNotionStatus(`❌ All connection methods failed. Try: 1) Check your token/database ID, 2) Use CSV import instead, 3) Host the app on a web server for better CORS support.`, 'error');
+                    }
+                }
+            }
+        }
+        
+        /**
+         * Test with a specific CORS proxy
+         */
+        async function testWithProxy(corsProxy, endpoint) {
+            const token = document.getElementById('notion-token').value;
+            if (!token) {
+                throw new Error('Please enter your Notion integration token');
+            }
+            
+            const notionUrl = `https://api.notion.com/v1/${endpoint}`;
+            
+            const response = await fetch(corsProxy + encodeURIComponent(notionUrl), {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Notion-Version': '2022-06-28',
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errorText}`);
+            }
+            
+            return await response.json();
+        }
+        
+        /**
+         * Show status message in Notion config section
+         */
+        function showNotionStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('notion-status');
+            statusDiv.style.display = 'block';
+            statusDiv.textContent = message;
+            
+            // Style based on type
+            switch(type) {
+                case 'success':
+                    statusDiv.style.backgroundColor = '#e8f5e8';
+                    statusDiv.style.color = '#2e7d32';
+                    statusDiv.style.borderLeft = '4px solid #4caf50';
+                    break;
+                case 'error':
+                    statusDiv.style.backgroundColor = '#ffebee';
+                    statusDiv.style.color = '#c62828';
+                    statusDiv.style.borderLeft = '4px solid #f44336';
+                    break;
+                case 'warning':
+                    statusDiv.style.backgroundColor = '#fff3cd';
+                    statusDiv.style.color = '#856404';
+                    statusDiv.style.borderLeft = '4px solid #ffc107';
+                    break;
+                default:
+                    statusDiv.style.backgroundColor = '#e3f2fd';
+                    statusDiv.style.color = '#1565c0';
+                    statusDiv.style.borderLeft = '4px solid #2196f3';
+            }
+            
+            // Auto-hide after 10 seconds for non-error messages
+            if (type !== 'error') {
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 10000);
+            }
+        }
+        
+        /**
+         * Sync data from Notion database
+         */
+        async function syncFromNotion() {
+            const databaseId = document.getElementById('notion-database-id').value;
+            const syncDays = parseInt(document.getElementById('sync-days').value) || 7;
+            
+            if (!databaseId) {
+                showNotionStatus('Please enter your database ID', 'error');
+                return;
+            }
+            
+            showNotionStatus('Syncing from Notion...', 'info');
+            
+            try {
+                // Calculate date filter (last X days)
+                const cutoffDate = new Date();
+                cutoffDate.setDate(cutoffDate.getDate() - syncDays);
+                const cutoffISO = cutoffDate.toISOString().split('T')[0];
+                
+                // Query database with date filter
+                const queryBody = {
+                    filter: {
+                        and: [
+                            {
+                                property: 'Date',
+                                date: {
+                                    on_or_after: cutoffISO
+                                }
+                            },
+                            {
+                                property: 'Substance',
+                                select: {
+                                    equals: 'THC'
+                                }
+                            }
+                        ]
+                    },
+                    sorts: [
+                        {
+                            property: 'Date',
+                            direction: 'descending'
+                        }
+                    ]
+                };
+                
+                const response = await notionApiRequest(`databases/${databaseId}/query`, 'POST', queryBody);
+                const pages = response.results || [];
+                
+                // Clear existing substances (optional - you might want to merge instead)
+                const shouldClear = confirm(`Found ${pages.length} entries from Notion. Clear current data and replace with Notion data?`);
+                if (shouldClear) {
+                    substances = [];
+                    currentColorIndex = 0;
+                }
+                
+                // Convert Notion pages to substances
+                let importedCount = 0;
+                for (const page of pages) {
+                    try {
+                        const substance = parseNotionPage(page);
+                        if (substance) {
+                            substances.push(substance);
+                            importedCount++;
+                        }
+                    } catch (error) {
+                        console.warn('Failed to parse Notion page:', error, page);
+                    }
+                }
+                
+                // Update display
+                if (importedCount > 0) {
+                    updateSubstancesList();
+                    updateChart();
+                    showNotionStatus(`✅ Synced ${importedCount} entries from Notion`, 'success');
+                    lastNotionSync = Date.now();
+                } else {
+                    showNotionStatus('⚠️ No valid THC entries found in the last ' + syncDays + ' days', 'warning');
+                }
+                
+            } catch (error) {
+                console.error('Notion sync failed:', error);
+                showNotionStatus(`❌ Sync failed: ${error.message}`, 'error');
+            }
+        }
+        
+        /**
+         * Parse a Notion page into a substance object
+         */
+        function parseNotionPage(page) {
+            const props = page.properties;
+            
+            // Extract basic info
+            const substance = props.Substance?.select?.name || props.Substance?.title?.[0]?.plain_text;
+            const amount = props.Amount?.number;
+            const route = props.Route?.select?.name || 'edible';
+            const time = props.Time?.rich_text?.[0]?.plain_text;
+            const date = props.Date?.date?.start;
+            
+            // Validation
+            if (!substance || substance.toLowerCase() !== 'thc') {
+                throw new Error('Not a THC entry');
+            }
+            
+            if (!amount || amount <= 0) {
+                throw new Error('Invalid amount');
+            }
+            
+            if (!time || !date) {
+                throw new Error('Missing date or time');
+            }
+            
+            // Parse route
+            let routeKey = 'edible';
+            const routeLower = route.toLowerCase();
+            if (routeLower.includes('flower') || routeLower.includes('smok')) {
+                routeKey = 'flower';
+            } else if (routeLower.includes('vap')) {
+                routeKey = 'vape';
+            }
+            
+            // Convert dose (assuming Notion stores the raw input amount)
+            const convertedDose = convertDoseByRoute(amount, 'THC', routeKey);
+            
+            // Calculate half-life
+            const halfLife = calculateTHCHalfLife(routeKey);
+            
+            // Create substance object
+            return {
+                id: page.id,
+                name: 'THC',
+                doseTime: time,
+                dose: convertedDose,
+                halfLife: halfLife,
+                color: getNextColor(),
+                route: routeKey,
+                routeDisplay: route,
+                inputAmount: amount,
+                notionId: page.id,
+                lastEdited: page.last_edited_time
+            };
+        }
+        
+        /**
+         * Clear Notion configuration and data
+         */
+        function clearNotionData() {
+            if (confirm('Clear all Notion configuration and synced data?')) {
+                // Clear form
+                document.getElementById('notion-token').value = '';
+                document.getElementById('notion-database-id').value = '';
+                
+                // Clear localStorage
+                localStorage.removeItem('notionConfig');
+                
+                // Clear substances with Notion IDs
+                substances = substances.filter(s => !s.notionId);
+                
+                // Stop auto-sync
+                if (notionSyncInterval) {
+                    clearInterval(notionSyncInterval);
+                    notionSyncInterval = null;
+                }
+                
+                // Update display
+                updateSubstancesList();
+                updateChart();
+                
+                showNotionStatus('✅ Cleared Notion data and configuration', 'success');
+            }
+        }
+        
+        /**
+         * Setup auto-sync based on user preference
+         */
+        function setupAutoSync() {
+            // Clear existing interval
+            if (notionSyncInterval) {
+                clearInterval(notionSyncInterval);
+                notionSyncInterval = null;
+            }
+            
+            const autoSync = document.getElementById('auto-sync').value;
+            
+            if (autoSync === 'off') {
+                return;
+            }
+            
+            let intervalMinutes = 0;
+            switch(autoSync) {
+                case 'every-5min':
+                    intervalMinutes = 5;
+                    break;
+                case 'every-15min':
+                    intervalMinutes = 15;
+                    break;
+                case 'on-load':
+                    // Sync once on page load, no interval
+                    syncFromNotion();
+                    return;
+            }
+            
+            if (intervalMinutes > 0) {
+                notionSyncInterval = setInterval(syncFromNotion, intervalMinutes * 60 * 1000);
+                console.log(`Auto-sync enabled: every ${intervalMinutes} minutes`);
+            }
+        }
+        
+        /**
+         * Load saved Notion configuration
+         */
+        function loadNotionConfig() {
+            try {
+                const savedConfig = localStorage.getItem('notionConfig');
+                if (savedConfig) {
+                    const config = JSON.parse(savedConfig);
+                    document.getElementById('notion-token').value = config.token || '';
+                    document.getElementById('notion-database-id').value = config.databaseId || '';
+                }
+            } catch (error) {
+                console.warn('Failed to load Notion config:', error);
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current time as default
+            document.getElementById('dose-time').value = getCurrentTime();
+            
+            // Load saved Notion configuration
+            loadNotionConfig();
+            
+            // Setup auto-sync if enabled
+            setupAutoSync();
+            
+            // Initialize the chart
+            initializeChart();
+
+            // Add substance button event listener
+            document.getElementById('add-substance-btn').addEventListener('click', addSubstance);
+            
+            // Clear all button event listener
+            document.getElementById('clear-all-btn').addEventListener('click', clearAllSubstances);
+            
+            // Save day button event listener
+            document.getElementById('save-day-btn').addEventListener('click', saveDayData);
+            
+            // View trends button event listener
+            document.getElementById('view-trends-btn').addEventListener('click', showTrends);
+            
+            // Methodology button event listener
+            document.getElementById('methodology-btn').addEventListener('click', showMethodology);
+            
+            // Notion guide button event listener
+            document.getElementById('notion-guide-btn').addEventListener('click', showNotionGuide);
+            
+            // CSV import/export button event listeners
+            document.getElementById('import-csv-btn').addEventListener('click', importFromCSV);
+            document.getElementById('export-csv-btn').addEventListener('click', exportToCSV);
+            
+            // CSV file input event listener
+            document.getElementById('csv-file-input').addEventListener('change', processCsvFile);
+            
+            // Note: substance-select dropdown removed in THC-only version
+            
+            // Add route change event listener
+            document.getElementById('route-select').addEventListener('change', handleRouteSelection);
+
+            // Allow Enter key to add substance
+            document.addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') {
+                    addSubstance();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
